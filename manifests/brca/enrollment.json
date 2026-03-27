@@ -1,0 +1,351 @@
+{
+  "entity": "Enrollment",
+  "namespace": "brca",
+  "version": "1.0",
+  "description": "Episode of participation in a specific BRCA program. Tracks start date, status, milestones, and end date. Base entity extended by program-specific enrollments.",
+  "capabilities": [
+    "audit",
+    "lifecycle",
+    "assignment"
+  ],
+  "fields": [
+    {
+      "name": "enrollment_number",
+      "type": "string",
+      "required": true,
+      "unique": true,
+      "auto_generated": true,
+      "pattern": "ENR-{program_code}-{year}-{sequence}"
+    },
+    {
+      "name": "program_type",
+      "type": "enum",
+      "required": true,
+      "values": [
+        "head_start",
+        "early_head_start",
+        "nc_pre_k",
+        "daycare",
+        "csbg_case_management",
+        "energy_assistance",
+        "weatherization",
+        "senior_meals_home_delivered",
+        "senior_meals_congregate",
+        "adult_day_care",
+        "affordable_housing",
+        "volunteer_foster_grandparent",
+        "volunteer_scsep"
+      ]
+    },
+    {
+      "name": "program_year",
+      "type": "string",
+      "required": true,
+      "description": "e.g., '2025-2026' for school-year programs"
+    },
+    {
+      "name": "funding_source",
+      "type": "enum",
+      "required": true,
+      "values": [
+        "federal_head_start",
+        "nc_pre_k",
+        "csbg",
+        "liheap",
+        "weatherization_doe",
+        "weatherization_liheap",
+        "older_americans_act",
+        "cdbg",
+        "senior_corps_fgp",
+        "scsep",
+        "private_pay"
+      ],
+      "description": "Which grant/funding pays for this enrollment"
+    },
+    {
+      "name": "start_date",
+      "type": "date",
+      "required": true,
+      "description": "When enrollment began"
+    },
+    {
+      "name": "end_date",
+      "type": "date",
+      "required": false,
+      "description": "When enrollment ended (if applicable)"
+    },
+    {
+      "name": "planned_end_date",
+      "type": "date",
+      "required": false,
+      "description": "Expected end date (e.g., end of program year)"
+    },
+    {
+      "name": "status",
+      "type": "enum",
+      "required": true,
+      "values": [
+        "waitlisted",
+        "enrolled",
+        "active",
+        "inactive",
+        "completed",
+        "withdrawn",
+        "terminated"
+      ],
+      "default": "enrolled"
+    },
+    {
+      "name": "waitlist_date",
+      "type": "date",
+      "required": false,
+      "description": "When placed on waitlist"
+    },
+    {
+      "name": "waitlist_rank",
+      "type": "integer",
+      "required": false,
+      "description": "Position on waitlist based on priority score"
+    },
+    {
+      "name": "enrollment_reason",
+      "type": "text",
+      "required": false,
+      "description": "Why enrolling (e.g., child development, parent employment, senior isolation)"
+    },
+    {
+      "name": "exit_reason",
+      "type": "enum",
+      "required": false,
+      "values": [
+        "program_completed",
+        "moved_out_of_area",
+        "family_request",
+        "enrolled_in_school",
+        "over_income",
+        "attendance_issues",
+        "behavior_issues",
+        "deceased",
+        "other"
+      ],
+      "description": "Reason for leaving program"
+    },
+    {
+      "name": "exit_reason_detail",
+      "type": "text",
+      "required": false
+    },
+    {
+      "name": "milestones",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "milestone_name": {
+            "type": "string"
+          },
+          "milestone_date": {
+            "type": "date"
+          },
+          "completed": {
+            "type": "boolean"
+          },
+          "notes": {
+            "type": "text"
+          }
+        }
+      },
+      "description": "Program-specific milestones (screening completed, home visit done, etc.)"
+    },
+    {
+      "name": "recertification_due_date",
+      "type": "date",
+      "required": false,
+      "description": "When annual recertification is required"
+    },
+    {
+      "name": "recertification_status",
+      "type": "enum",
+      "values": ["current", "due_soon", "overdue", "in_progress"],
+      "default": "current"
+    }
+  ],
+  "relationships": [
+    {
+      "entity": "Household",
+      "type": "many-to-one",
+      "foreignKey": "household_id",
+      "required": true,
+      "description": "Household enrolled in program"
+    },
+    {
+      "entity": "Person",
+      "type": "many-to-one",
+      "foreignKey": "person_id",
+      "required": false,
+      "description": "Specific person enrolled (optional, some programs are household-level)"
+    },
+    {
+      "entity": "Application",
+      "type": "many-to-one",
+      "foreignKey": "application_id",
+      "required": false,
+      "description": "Original application that led to this enrollment"
+    },
+    {
+      "entity": "Service",
+      "type": "one-to-many",
+      "foreignKey": "enrollment_id",
+      "description": "Services provided during this enrollment"
+    },
+    {
+      "entity": "Document",
+      "type": "one-to-many",
+      "foreignKey": "enrollment_id",
+      "description": "Documents related to this enrollment"
+    },
+    {
+      "entity": "Task",
+      "type": "one-to-many",
+      "foreignKey": "enrollment_id",
+      "description": "Workflow tasks for this enrollment"
+    }
+  ],
+  "lifecycle": {
+    "states": [
+      {
+        "name": "waitlisted",
+        "description": "Approved but no slot available, on waiting list"
+      },
+      {
+        "name": "enrolled",
+        "description": "Accepted into program, completing onboarding"
+      },
+      {
+        "name": "active",
+        "description": "Actively participating in program"
+      },
+      {
+        "name": "inactive",
+        "description": "Temporarily not participating (summer break, medical leave, etc.)"
+      },
+      {
+        "name": "completed",
+        "description": "Successfully completed program"
+      },
+      {
+        "name": "withdrawn",
+        "description": "Family chose to leave program"
+      },
+      {
+        "name": "terminated",
+        "description": "Program terminated enrollment (policy violations, etc.)"
+      }
+    ],
+    "transitions": [
+      {
+        "from": "waitlisted",
+        "to": "enrolled",
+        "condition": "Slot becomes available",
+        "action": "Send enrollment packet"
+      },
+      {
+        "from": "enrolled",
+        "to": "active",
+        "condition": "Onboarding complete, first day attended",
+        "action": "Create service records"
+      },
+      {
+        "from": "active",
+        "to": "inactive",
+        "condition": "Temporary break (planned, approved)"
+      },
+      {
+        "from": "inactive",
+        "to": "active",
+        "condition": "Resuming services"
+      },
+      {
+        "from": "active",
+        "to": "completed",
+        "condition": "Program goals achieved, normal completion",
+        "action": "Generate completion certificate, exit survey"
+      },
+      {
+        "from": "active",
+        "to": "withdrawn",
+        "condition": "Family requests withdrawal",
+        "action": "Document exit reason, exit interview"
+      },
+      {
+        "from": "active",
+        "to": "terminated",
+        "condition": "Policy violation, supervisor approval required",
+        "action": "Document termination reason, send formal notice"
+      }
+    ]
+  },
+  "assignment": {
+    "assignable_to": ["case_manager", "family_service_worker", "program_coordinator"],
+    "auto_assign_rules": [
+      {
+        "condition": "program_type = 'head_start' OR program_type = 'early_head_start'",
+        "assign_to": "role:family_service_worker",
+        "method": "round_robin"
+      },
+      {
+        "condition": "program_type = 'csbg_case_management'",
+        "assign_to": "role:case_manager",
+        "method": "by_county"
+      }
+    ]
+  },
+  "security": {
+    "roles": [
+      {
+        "role": "case_manager",
+        "permissions": ["read", "update"],
+        "filter": "assigned_to = current_user OR household.county = user.county"
+      },
+      {
+        "role": "program_coordinator",
+        "permissions": ["read", "update", "create"],
+        "filter": "program_type IN user.programs"
+      },
+      {
+        "role": "supervisor",
+        "permissions": ["read", "update", "create", "delete"]
+      }
+    ]
+  },
+  "automation": {
+    "triggers": [
+      {
+        "event": "field_change",
+        "field": "status",
+        "to": "active",
+        "action": "calculate_recertification_date",
+        "formula": "start_date + 12 months"
+      },
+      {
+        "event": "date_approaching",
+        "field": "recertification_due_date",
+        "days_before": 30,
+        "action": "create_task",
+        "task": {
+          "subject": "Complete annual recertification",
+          "assigned_to": "enrollment.assigned_staff",
+          "due_date": "enrollment.recertification_due_date"
+        }
+      },
+      {
+        "event": "date_approaching",
+        "field": "recertification_due_date",
+        "days_before": 14,
+        "action": "send_letter",
+        "template": "recertification_reminder",
+        "recipient": "household"
+      }
+    ]
+  }
+}

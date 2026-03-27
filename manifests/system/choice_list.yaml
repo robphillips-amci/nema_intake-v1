@@ -1,0 +1,54 @@
+entity: ChoiceList
+namespace: system
+version: 1.0.0
+description: Reusable set of values for fields. Use instead of inline enums when values should be managed or shared.
+
+fields:
+  - name: name
+    type: string
+    required: true
+    description: Unique identifier for this choice list (e.g., "priority", "status")
+
+  - name: label
+    type: string
+    required: true
+    description: Display name (e.g., "Priority Level", "Status")
+
+  - name: description
+    type: text
+    required: false
+    description: What this choice list is for
+
+  - name: values
+    type: json
+    required: true
+    description: Array of {value, label, order, active}
+
+  - name: allow_custom
+    type: boolean
+    required: false
+    default: false
+    description: Whether users can enter values not in the list
+
+  - name: default_value
+    type: string
+    required: false
+    description: Default value when creating records
+
+capabilities:
+  - capability: audit
+    binding: always
+
+lifecycle:
+  states: [draft, active, deprecated]
+  initial: draft
+  transitions:
+    - from: draft
+      to: active
+      on: activate
+    - from: active
+      to: deprecated
+      on: deprecate
+    - from: deprecated
+      to: active
+      on: reactivate

@@ -1,0 +1,631 @@
+openapi: 3.1.0
+info:
+  title: Incident API
+  version: 1.0.0
+  description: Generated API for Incident entity
+servers:
+  - url: https://api.example.com/api/v1
+paths:
+  /incidents:
+    get:
+      summary: List incidents
+      operationId: listIncidents
+      tags:
+        - Incident
+      parameters:
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/Sort"
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Incident"
+                  meta:
+                    type: object
+                    properties:
+                      page:
+                        type: integer
+                      limit:
+                        type: integer
+                      total:
+                        type: integer
+    post:
+      summary: Create Incident
+      operationId: createIncident
+      tags:
+        - Incident
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Incident"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Incident"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+  /incidents/{id}:
+    get:
+      summary: Get Incident
+      operationId: getIncident
+      tags:
+        - Incident
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Incident"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    patch:
+      summary: Update Incident
+      operationId: updateIncident
+      tags:
+        - Incident
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Incident"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Incident"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      summary: Delete Incident
+      operationId: deleteIncident
+      tags:
+        - Incident
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /incidents/{id}/transitions/assign:
+    post:
+      summary: Transition Incident to assigned
+      operationId: assignIncident
+      tags:
+        - Incident
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                assigned_to:
+                  type: string
+              required:
+                - assigned_to
+      responses:
+        "200":
+          description: Transition successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Incident"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /incidents/{id}/transitions/start:
+    post:
+      summary: Transition Incident to in_progress
+      operationId: startIncident
+      tags:
+        - Incident
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Transition successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Incident"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /incidents/{id}/transitions/resolve:
+    post:
+      summary: Transition Incident to resolved
+      operationId: resolveIncident
+      tags:
+        - Incident
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Transition successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Incident"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /incidents/{id}/transitions/close:
+    post:
+      summary: Transition Incident to closed
+      operationId: closeIncident
+      tags:
+        - Incident
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Transition successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Incident"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /incidents/{id}/audit:
+    get:
+      summary: Get Incident audit trail
+      operationId: getIncidentAudit
+      tags:
+        - Incident
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Audit trail
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AuditLogEntry"
+  /incidents/{id}/assign:
+    post:
+      summary: Assign Incident
+      operationId: manageIncidentAssignment
+      tags:
+        - Incident
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                assigned_to:
+                  type: string
+                  format: uuid
+                notes:
+                  type: string
+              required:
+                - assigned_to
+      responses:
+        "200":
+          description: Assigned
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Incident"
+  /incidents/{id}/assignment-history:
+    get:
+      summary: Get Incident assignment history
+      operationId: getIncidentAssignmentHistory
+      tags:
+        - Incident
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Assignment history
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    assigned_to:
+                      type: string
+                      format: uuid
+                    assigned_at:
+                      type: string
+                      format: date-time
+                    assigned_by:
+                      type: string
+                      format: uuid
+  /incidents/{id}/escalations:
+    get:
+      summary: Get Incident escalations
+      operationId: getIncidentEscalations
+      tags:
+        - Incident
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Escalation status
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  escalation_status:
+                    type: string
+                    enum:
+                      - none
+                      - scheduled
+                      - escalated
+                  escalation_scheduled_at:
+                    type:
+                      - string
+                      - "null"
+                    format: date-time
+                  escalation_due_at:
+                    type:
+                      - string
+                      - "null"
+                    format: date-time
+                  escalated_to:
+                    type:
+                      - string
+                      - "null"
+                    format: uuid
+                  escalated_at:
+                    type:
+                      - string
+                      - "null"
+                    format: date-time
+  /incidents/{id}/escalate:
+    post:
+      summary: Manually escalate Incident
+      operationId: escalateIncident
+      tags:
+        - Incident
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                escalated_to:
+                  type: string
+                  format: uuid
+                reason:
+                  type: string
+              required:
+                - escalated_to
+      responses:
+        "200":
+          description: Escalated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Incident"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /incidents/{id}/sla-status:
+    get:
+      summary: Get Incident SLA status
+      operationId: getIncidentSLAStatus
+      tags:
+        - Incident
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: SLA status
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  sla_target:
+                    type: string
+                    format: date-time
+                  sla_breached:
+                    type: boolean
+                  sla_breached_at:
+                    type:
+                      - string
+                      - "null"
+                    format: date-time
+                  time_remaining_ms:
+                    type: integer
+components:
+  schemas:
+    BaseEntity:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        deleted_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        version:
+          type: integer
+      required:
+        - id
+        - created_at
+        - updated_at
+        - version
+    AuditableEntity:
+      allOf:
+        - $ref: "#/components/schemas/BaseEntity"
+        - type: object
+          properties:
+            created_by:
+              type: string
+              format: uuid
+            updated_by:
+              type: string
+              format: uuid
+          required:
+            - created_by
+            - updated_by
+    AssignableEntity:
+      type: object
+      properties:
+        assigned_to:
+          type:
+            - string
+            - "null"
+          format: uuid
+        assigned_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        assigned_by:
+          type:
+            - string
+            - "null"
+          format: uuid
+    AuditLogEntry:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        entity:
+          type: string
+        entity_id:
+          type: string
+          format: uuid
+        action:
+          type: string
+          enum:
+            - create
+            - update
+            - delete
+            - state_change
+        changed_by:
+          type: string
+          format: uuid
+        changed_at:
+          type: string
+          format: date-time
+        changes:
+          type: object
+        previous_values:
+          type: object
+        new_values:
+          type: object
+    Incident:
+      allOf:
+        - $ref: "#/components/schemas/AuditableEntity"
+        - type: object
+          properties:
+            title:
+              type: string
+              description: Brief incident summary
+            description:
+              type: string
+              description: Detailed incident description
+            severity:
+              type: string
+              enum:
+                - low
+                - medium
+                - critical
+              description: Incident severity level
+            location:
+              type: string
+              description: Incident location
+          required:
+            - title
+            - severity
+  responses:
+    BadRequest:
+      description: Bad Request
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              message:
+                type: string
+    NotFound:
+      description: Not Found
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              message:
+                type: string
+    Conflict:
+      description: Conflict - Transition not allowed
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              message:
+                type: string
+              details:
+                type: object
+                properties:
+                  current_state:
+                    type: string
+                  attempted_transition:
+                    type: string
+                  allowed_transitions:
+                    type: array
+                    items:
+                      type: string
+    Forbidden:
+      description: Forbidden - Capability not available
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              message:
+                type: string
+              details:
+                type: object
+                properties:
+                  capability:
+                    type: string
+                  reason:
+                    type: string
+  parameters:
+    Page:
+      name: page
+      in: query
+      schema:
+        type: integer
+        default: 1
+    Limit:
+      name: limit
+      in: query
+      schema:
+        type: integer
+        default: 50
+    Sort:
+      name: sort
+      in: query
+      schema:
+        type: string

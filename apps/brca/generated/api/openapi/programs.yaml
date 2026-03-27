@@ -1,0 +1,492 @@
+openapi: 3.1.0
+info:
+  title: Program API
+  version: 1.0.0
+  description: Generated API for Program entity
+servers:
+  - url: https://api.example.com/api/v1
+paths:
+  /programs:
+    get:
+      summary: List programs
+      operationId: listPrograms
+      tags:
+        - Program
+      parameters:
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/Sort"
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Program"
+                  meta:
+                    type: object
+                    properties:
+                      page:
+                        type: integer
+                      limit:
+                        type: integer
+                      total:
+                        type: integer
+    post:
+      summary: Create Program
+      operationId: createProgram
+      tags:
+        - Program
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Program"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Program"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+  /programs/{id}:
+    get:
+      summary: Get Program
+      operationId: getProgram
+      tags:
+        - Program
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Program"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    patch:
+      summary: Update Program
+      operationId: updateProgram
+      tags:
+        - Program
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Program"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Program"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      summary: Delete Program
+      operationId: deleteProgram
+      tags:
+        - Program
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /programs/{id}/transitions/suspended:
+    post:
+      summary: Transition Program to suspended
+      operationId: suspendedProgram
+      tags:
+        - Program
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Transition successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Program"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /programs/{id}/transitions/active:
+    post:
+      summary: Transition Program to active
+      operationId: activeProgram
+      tags:
+        - Program
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Transition successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Program"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /programs/{id}/transitions/discontinued:
+    post:
+      summary: Transition Program to discontinued
+      operationId: discontinuedProgram
+      tags:
+        - Program
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Transition successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Program"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+components:
+  schemas:
+    BaseEntity:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        deleted_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        version:
+          type: integer
+      required:
+        - id
+        - created_at
+        - updated_at
+        - version
+    AuditableEntity:
+      allOf:
+        - $ref: "#/components/schemas/BaseEntity"
+        - type: object
+          properties:
+            created_by:
+              type: string
+              format: uuid
+            updated_by:
+              type: string
+              format: uuid
+          required:
+            - created_by
+            - updated_by
+    AssignableEntity:
+      type: object
+      properties:
+        assigned_to:
+          type:
+            - string
+            - "null"
+          format: uuid
+        assigned_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        assigned_by:
+          type:
+            - string
+            - "null"
+          format: uuid
+    AuditLogEntry:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        entity:
+          type: string
+        entity_id:
+          type: string
+          format: uuid
+        action:
+          type: string
+          enum:
+            - create
+            - update
+            - delete
+            - state_change
+        changed_by:
+          type: string
+          format: uuid
+        changed_at:
+          type: string
+          format: date-time
+        changes:
+          type: object
+        previous_values:
+          type: object
+        new_values:
+          type: object
+    Program:
+      allOf:
+        - $ref: "#/components/schemas/BaseEntity"
+        - type: object
+          properties:
+            program_code:
+              type: string
+              description: Unique short code for the program (e.g., HS, EHS, LIHEAP)
+            name:
+              type: string
+              description: Full program name
+            description:
+              type: string
+              description: Detailed description of what the program provides
+            program_type:
+              type: string
+              enum:
+                - head_start
+                - early_head_start
+                - nc_prek
+                - daycare
+                - csbg
+                - energy_assistance
+                - weatherization
+                - senior_meals_home
+                - senior_meals_congregate
+                - adult_day_care
+                - affordable_housing
+                - volunteer_fgp
+                - volunteer_scsep
+            category:
+              type: string
+              enum:
+                - early_childhood
+                - energy
+                - housing
+                - senior_services
+                - case_management
+                - volunteer
+            eligibility_summary:
+              type: string
+              description: Human-readable summary of who qualifies for this program
+            applies_to:
+              type: string
+              enum:
+                - household
+                - person
+              description: Whether eligibility is determined at household or individual level
+            person_role_filter:
+              type: array
+              items:
+                type: string
+              description: If applies_to=person, which roles are eligible
+            funding_source:
+              type: string
+              enum:
+                - federal_head_start
+                - nc_prek
+                - csbg
+                - liheap
+                - weatherization_doe
+                - older_americans_act
+                - cdbg
+                - senior_corps_fgp
+                - scsep
+                - private_pay
+                - other
+            application_period:
+              type: string
+              enum:
+                - year_round
+                - seasonal
+                - waitlist_only
+            application_open_date:
+              type: string
+              format: date
+              description: When applications open (for seasonal programs)
+            application_close_date:
+              type: string
+              format: date
+              description: When applications close (for seasonal programs)
+            max_enrollment:
+              type: integer
+              description: Maximum number of enrollments allowed (null = unlimited)
+            current_enrollment:
+              type: integer
+              description: Current number of active enrollments
+            waitlist_enabled:
+              type: boolean
+            required_documents:
+              type: array
+              items:
+                type: string
+              description: Documents required for enrollment
+            income_limit_fpl_percent:
+              type: integer
+              description: Income limit as percentage of Federal Poverty Level (e.g., 130 =
+                130% FPL)
+            categorical_eligibility:
+              type: array
+              items:
+                type: string
+              description: Automatic eligibility if household has any of these statuses
+            is_active:
+              type: boolean
+            status:
+              type: string
+              enum:
+                - active
+                - suspended
+                - discontinued
+          required:
+            - program_code
+            - name
+            - description
+            - program_type
+            - category
+            - eligibility_summary
+            - applies_to
+            - funding_source
+            - application_period
+            - waitlist_enabled
+            - is_active
+            - status
+  responses:
+    BadRequest:
+      description: Bad Request
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              message:
+                type: string
+    NotFound:
+      description: Not Found
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              message:
+                type: string
+    Conflict:
+      description: Conflict - Transition not allowed
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              message:
+                type: string
+              details:
+                type: object
+                properties:
+                  current_state:
+                    type: string
+                  attempted_transition:
+                    type: string
+                  allowed_transitions:
+                    type: array
+                    items:
+                      type: string
+    Forbidden:
+      description: Forbidden - Capability not available
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              message:
+                type: string
+              details:
+                type: object
+                properties:
+                  capability:
+                    type: string
+                  reason:
+                    type: string
+  parameters:
+    Page:
+      name: page
+      in: query
+      schema:
+        type: integer
+        default: 1
+    Limit:
+      name: limit
+      in: query
+      schema:
+        type: integer
+        default: 50
+    Sort:
+      name: sort
+      in: query
+      schema:
+        type: string

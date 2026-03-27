@@ -1,0 +1,73 @@
+{
+  "entity": "Document",
+  "namespace": "emergency",
+  "version": "1.0.0",
+  "description": "Versionable emergency management documents with approval workflow",
+  "fields": [
+    {
+      "name": "title",
+      "type": "string",
+      "description": "Document title",
+      "required": true
+    },
+    {
+      "name": "content",
+      "type": "text",
+      "description": "Document content",
+      "required": true
+    },
+    {
+      "name": "document_type",
+      "type": "enum",
+      "values": ["plan", "procedure", "report", "training"],
+      "description": "Type of emergency document",
+      "required": true
+    },
+    {
+      "name": "current_version",
+      "type": "integer",
+      "description": "Current version number",
+      "default": 1
+    }
+  ],
+  "capabilities": [
+    {
+      "capability": "audit",
+      "binding": "always"
+    },
+    {
+      "capability": "approval",
+      "binding": "always",
+      "config": {
+        "blocks_transitions_to": ["published"],
+        "approver_roles": ["administrator", "supervisor"]
+      }
+    }
+  ],
+  "lifecycle": {
+    "states": ["draft", "review", "published", "archived"],
+    "initial": "draft",
+    "transitions": [
+      {
+        "from": "draft",
+        "to": "review",
+        "requires": ["title", "content", "document_type"]
+      },
+      {
+        "from": "review",
+        "to": "published",
+        "on": "approval_granted"
+      },
+      {
+        "from": "published",
+        "to": "archived",
+        "on": "archive"
+      },
+      {
+        "from": ["draft", "review"],
+        "to": "archived",
+        "on": "archive"
+      }
+    ]
+  }
+}

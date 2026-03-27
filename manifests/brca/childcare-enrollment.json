@@ -1,0 +1,658 @@
+{
+  "entity": "ChildcareEnrollment",
+  "namespace": "brca",
+  "version": "1.0",
+  "description": "Childcare program enrollment extending base Enrollment entity. Handles Head Start, Early Head Start, NC Pre-K, and licensed daycare. Tracks classroom assignment, attendance, meals, health requirements, and family engagement. PIR reporting compliant.",
+  "extends": "Enrollment",
+  "capabilities": [
+    "audit",
+    "lifecycle",
+    "assignment"
+  ],
+  "fields": [
+    {
+      "name": "child_id",
+      "type": "string",
+      "required": true,
+      "description": "Reference to Person entity (must be a child)"
+    },
+    {
+      "name": "program_specific_type",
+      "type": "enum",
+      "required": true,
+      "values": ["head_start", "early_head_start", "nc_pre_k", "licensed_daycare"]
+    },
+    {
+      "name": "funded_slot_type",
+      "type": "enum",
+      "required": true,
+      "values": [
+        "head_start_100",
+        "early_head_start_100",
+        "nc_pre_k_state",
+        "head_start_10_over_income",
+        "private_pay",
+        "blended"
+      ],
+      "description": "Which funding pays for this slot"
+    },
+    {
+      "name": "classroom_id",
+      "type": "string",
+      "required": false,
+      "description": "Reference to Classroom entity"
+    },
+    {
+      "name": "classroom_name",
+      "type": "string",
+      "required": false,
+      "description": "e.g., 'Sunshine Room', 'Toddler A'"
+    },
+    {
+      "name": "primary_teacher",
+      "type": "string",
+      "required": false,
+      "description": "Lead teacher assigned to this classroom"
+    },
+    {
+      "name": "schedule",
+      "type": "object",
+      "properties": {
+        "monday": {
+          "type": "boolean"
+        },
+        "tuesday": {
+          "type": "boolean"
+        },
+        "wednesday": {
+          "type": "boolean"
+        },
+        "thursday": {
+          "type": "boolean"
+        },
+        "friday": {
+          "type": "boolean"
+        },
+        "arrival_time": {
+          "type": "time"
+        },
+        "departure_time": {
+          "type": "time"
+        },
+        "part_time_full_time": {
+          "type": "enum",
+          "values": ["part_time", "full_time", "extended_day"]
+        }
+      },
+      "description": "Child's scheduled days and hours"
+    },
+    {
+      "name": "transportation",
+      "type": "object",
+      "properties": {
+        "needs_transportation": {
+          "type": "boolean"
+        },
+        "bus_route": {
+          "type": "string"
+        },
+        "pickup_time": {
+          "type": "time"
+        },
+        "pickup_location": {
+          "type": "string"
+        },
+        "dropoff_time": {
+          "type": "time"
+        },
+        "dropoff_location": {
+          "type": "string"
+        }
+      }
+    },
+    {
+      "name": "authorized_pickups",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "relationship": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "id_on_file": {
+            "type": "boolean"
+          }
+        }
+      },
+      "description": "Who is allowed to pick up child"
+    },
+    {
+      "name": "special_needs",
+      "type": "object",
+      "properties": {
+        "has_iep": {
+          "type": "boolean",
+          "description": "Individualized Education Program (school-age)"
+        },
+        "has_ifsp": {
+          "type": "boolean",
+          "description": "Individualized Family Service Plan (birth-3)"
+        },
+        "disability_category": {
+          "type": "array",
+          "items": {
+            "type": "enum",
+            "values": [
+              "speech_language",
+              "hearing",
+              "vision",
+              "orthopedic",
+              "intellectual",
+              "emotional_behavioral",
+              "autism_spectrum",
+              "developmental_delay",
+              "health_impairment",
+              "multiple_disabilities"
+            ]
+          }
+        },
+        "services_received": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "e.g., speech therapy, occupational therapy, physical therapy"
+        }
+      }
+    },
+    {
+      "name": "allergies",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "allergen": {
+            "type": "string"
+          },
+          "severity": {
+            "type": "enum",
+            "values": ["mild", "moderate", "severe", "life_threatening"]
+          },
+          "reaction": {
+            "type": "text"
+          },
+          "treatment": {
+            "type": "text"
+          }
+        }
+      }
+    },
+    {
+      "name": "dietary_restrictions",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "restriction": {
+            "type": "string",
+            "description": "e.g., vegetarian, halal, lactose-free"
+          },
+          "reason": {
+            "type": "enum",
+            "values": ["allergy", "religious", "cultural", "medical", "preference"]
+          }
+        }
+      }
+    },
+    {
+      "name": "health_requirements_met",
+      "type": "object",
+      "properties": {
+        "immunizations_current": {
+          "type": "boolean",
+          "description": "All required immunizations up to date"
+        },
+        "physical_exam_completed": {
+          "type": "boolean",
+          "description": "Physical within 90 days of enrollment (Head Start requirement)"
+        },
+        "physical_exam_date": {
+          "type": "date"
+        },
+        "dental_exam_completed": {
+          "type": "boolean"
+        },
+        "dental_exam_date": {
+          "type": "date"
+        },
+        "vision_screening_completed": {
+          "type": "boolean"
+        },
+        "vision_screening_date": {
+          "type": "date"
+        },
+        "hearing_screening_completed": {
+          "type": "boolean"
+        },
+        "hearing_screening_date": {
+          "type": "date"
+        },
+        "lead_screening_completed": {
+          "type": "boolean",
+          "description": "Required for children under age 6"
+        },
+        "lead_screening_date": {
+          "type": "date"
+        },
+        "health_insurance": {
+          "type": "enum",
+          "values": ["medicaid", "chip", "private", "uninsured"]
+        }
+      },
+      "description": "Tracking health compliance for Head Start/licensing"
+    },
+    {
+      "name": "consents",
+      "type": "object",
+      "properties": {
+        "photo_video": {
+          "type": "boolean",
+          "description": "Permission to photograph child"
+        },
+        "field_trips": {
+          "type": "boolean"
+        },
+        "emergency_medical_treatment": {
+          "type": "boolean"
+        },
+        "sunscreen_application": {
+          "type": "boolean"
+        },
+        "walking_trips": {
+          "type": "boolean"
+        }
+      }
+    },
+    {
+      "name": "parent_engagement",
+      "type": "object",
+      "properties": {
+        "volunteer_hours": {
+          "type": "decimal",
+          "description": "Total parent volunteer hours (PIR requirement)"
+        },
+        "attended_parent_teacher_conferences": {
+          "type": "integer",
+          "description": "Number of conferences attended"
+        },
+        "attended_parent_meetings": {
+          "type": "integer"
+        },
+        "home_visits_completed": {
+          "type": "integer",
+          "description": "Number of home visits (Head Start requires 2/year)"
+        },
+        "last_home_visit_date": {
+          "type": "date"
+        }
+      }
+    },
+    {
+      "name": "child_outcomes",
+      "type": "object",
+      "properties": {
+        "teaching_strategies_gold_id": {
+          "type": "string",
+          "description": "ID in TSG assessment system (if used)"
+        },
+        "fall_assessment_completed": {
+          "type": "boolean"
+        },
+        "spring_assessment_completed": {
+          "type": "boolean"
+        },
+        "school_readiness_goals_met": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "kindergarten_ready": {
+          "type": "boolean",
+          "description": "For Head Start graduates"
+        }
+      }
+    },
+    {
+      "name": "attendance_summary",
+      "type": "object",
+      "computed": true,
+      "properties": {
+        "days_enrolled": {
+          "type": "integer",
+          "description": "School days since enrollment"
+        },
+        "days_present": {
+          "type": "integer"
+        },
+        "days_absent": {
+          "type": "integer"
+        },
+        "attendance_percentage": {
+          "type": "decimal",
+          "formula": "(days_present / days_enrolled) * 100"
+        },
+        "chronic_absence_flag": {
+          "type": "boolean",
+          "description": "True if absent 10% or more days"
+        }
+      },
+      "description": "Calculated from daily attendance records"
+    },
+    {
+      "name": "meals_summary",
+      "type": "object",
+      "computed": true,
+      "properties": {
+        "total_breakfasts": {
+          "type": "integer"
+        },
+        "total_lunches": {
+          "type": "integer"
+        },
+        "total_snacks": {
+          "type": "integer"
+        }
+      },
+      "description": "Calculated from daily meal records"
+    },
+    {
+      "name": "tuition_amount_monthly",
+      "type": "decimal",
+      "required": false,
+      "description": "If family pays tuition (over-income or private pay)"
+    },
+    {
+      "name": "tuition_payment_status",
+      "type": "enum",
+      "values": ["not_applicable", "current", "past_due", "payment_plan"],
+      "default": "not_applicable"
+    }
+  ],
+  "relationships": [
+    {
+      "entity": "Person",
+      "type": "many-to-one",
+      "foreignKey": "child_id",
+      "required": true,
+      "description": "Child enrolled (Person with role='child')"
+    },
+    {
+      "entity": "Household",
+      "type": "many-to-one",
+      "foreignKey": "household_id",
+      "required": true,
+      "description": "Child's family"
+    },
+    {
+      "entity": "Classroom",
+      "type": "many-to-one",
+      "foreignKey": "classroom_id",
+      "description": "Classroom assignment"
+    },
+    {
+      "entity": "Attendance",
+      "type": "one-to-many",
+      "foreignKey": "childcare_enrollment_id",
+      "description": "Daily attendance records"
+    },
+    {
+      "entity": "MealRecord",
+      "type": "one-to-many",
+      "foreignKey": "childcare_enrollment_id",
+      "description": "Daily meal counts"
+    },
+    {
+      "entity": "HealthRecord",
+      "type": "one-to-many",
+      "foreignKey": "person_id",
+      "description": "Immunizations, exams, screenings"
+    },
+    {
+      "entity": "IncidentReport",
+      "type": "one-to-many",
+      "foreignKey": "childcare_enrollment_id",
+      "description": "Injuries, illnesses, behavioral incidents"
+    },
+    {
+      "entity": "Document",
+      "type": "one-to-many",
+      "foreignKey": "enrollment_id",
+      "description": "IEP/IFSP, medical forms, signed consents"
+    }
+  ],
+  "lifecycle": {
+    "states": [
+      {
+        "name": "waitlisted",
+        "description": "Approved but no slot available"
+      },
+      {
+        "name": "enrolled",
+        "description": "Slot assigned, completing paperwork"
+      },
+      {
+        "name": "active",
+        "description": "Attending program"
+      },
+      {
+        "name": "inactive_summer_break",
+        "description": "Summer break (non-year-round programs)"
+      },
+      {
+        "name": "inactive_medical_leave",
+        "description": "Temporary medical leave"
+      },
+      {
+        "name": "completed",
+        "description": "Graduated (moved to kindergarten or next program)"
+      },
+      {
+        "name": "withdrawn",
+        "description": "Family withdrew child"
+      },
+      {
+        "name": "terminated",
+        "description": "Enrollment terminated (attendance, behavior, payment issues)"
+      }
+    ],
+    "transitions": [
+      {
+        "from": "waitlisted",
+        "to": "enrolled",
+        "condition": "Slot available in appropriate classroom"
+      },
+      {
+        "from": "enrolled",
+        "to": "active",
+        "condition": "health_requirements_met.immunizations_current = true AND health_requirements_met.physical_exam_completed = true AND first_day_attended",
+        "action": "Begin tracking attendance and meals"
+      },
+      {
+        "from": "active",
+        "to": "inactive_summer_break",
+        "condition": "Program follows school year calendar"
+      },
+      {
+        "from": "inactive_summer_break",
+        "to": "active",
+        "condition": "New program year begins"
+      },
+      {
+        "from": "active",
+        "to": "completed",
+        "condition": "Child ages out or transitions to kindergarten",
+        "action": "Generate completion certificate, kindergarten transition records"
+      },
+      {
+        "from": "active",
+        "to": "withdrawn",
+        "condition": "Family requests withdrawal",
+        "action": "Exit interview, document reason"
+      },
+      {
+        "from": "active",
+        "to": "terminated",
+        "condition": "Supervisor approval required",
+        "action": "Send formal termination notice, document reason"
+      }
+    ]
+  },
+  "assignment": {
+    "assignable_to": ["family_service_worker", "teacher"],
+    "auto_assign_rules": [
+      {
+        "condition": "New enrollment",
+        "assign_to": "role:family_service_worker",
+        "method": "by_classroom"
+      }
+    ]
+  },
+  "security": {
+    "roles": [
+      {
+        "role": "teacher",
+        "permissions": ["read", "update"],
+        "filter": "classroom_id = user.classroom_id",
+        "field_restrictions": ["Cannot access IEP/IFSP details, income information"]
+      },
+      {
+        "role": "family_service_worker",
+        "permissions": ["read", "update", "create"],
+        "filter": "assigned_to = current_user OR classroom_id IN user.classrooms"
+      },
+      {
+        "role": "health_staff",
+        "permissions": ["read", "update"],
+        "field_access": ["health_requirements_met", "allergies", "special_needs"]
+      },
+      {
+        "role": "program_director",
+        "permissions": ["read", "update", "create", "delete"]
+      }
+    ],
+    "field_restrictions": [
+      {
+        "fields": ["special_needs.has_iep", "special_needs.has_ifsp", "special_needs.disability_category"],
+        "roles": ["family_service_worker", "health_staff", "program_director"],
+        "action": "read",
+        "description": "Sensitive special education information"
+      }
+    ]
+  },
+  "validation": {
+    "rules": [
+      {
+        "name": "age_appropriate_for_program",
+        "type": "conditional",
+        "condition": "IF program_specific_type = 'head_start' THEN child.age >= 3 AND child.age <= 5",
+        "message": "Head Start is for ages 3-5"
+      },
+      {
+        "name": "age_appropriate_for_ehs",
+        "type": "conditional",
+        "condition": "IF program_specific_type = 'early_head_start' THEN child.age < 3",
+        "message": "Early Head Start is for birth to age 3"
+      },
+      {
+        "name": "nc_pre_k_age_requirement",
+        "type": "conditional",
+        "condition": "IF program_specific_type = 'nc_pre_k' THEN (child.date_of_birth <= (program_year_start - 4 years))",
+        "message": "NC Pre-K requires child to be 4 by August 31"
+      },
+      {
+        "name": "health_requirements_for_active",
+        "type": "conditional",
+        "condition": "IF status = 'active' THEN health_requirements_met.immunizations_current = true AND health_requirements_met.physical_exam_completed = true",
+        "message": "Cannot be active without required health documentation"
+      },
+      {
+        "name": "over_income_limit",
+        "type": "conditional",
+        "condition": "IF funded_slot_type = 'head_start_10_over_income' THEN household.over_income = true",
+        "message": "10% over-income slots limited per Head Start regulation"
+      }
+    ]
+  },
+  "automation": {
+    "triggers": [
+      {
+        "event": "status_change",
+        "to": "enrolled",
+        "action": "create_task_list",
+        "tasks": [
+          {
+            "subject": "Complete home visit",
+            "assigned_to": "family_service_worker",
+            "due_date": "enrollment_date + 30 days"
+          },
+          {
+            "subject": "Verify immunizations current",
+            "assigned_to": "health_staff",
+            "due_date": "enrollment_date + 14 days"
+          },
+          {
+            "subject": "Schedule physical exam if needed",
+            "assigned_to": "health_staff",
+            "due_date": "enrollment_date + 60 days"
+          }
+        ]
+      },
+      {
+        "event": "computed_field_change",
+        "field": "attendance_summary.chronic_absence_flag",
+        "to": true,
+        "action": "create_task",
+        "task": {
+          "subject": "Address chronic absence for {child.name}",
+          "assigned_to": "family_service_worker",
+          "priority": "high"
+        }
+      },
+      {
+        "event": "date_approaching",
+        "field": "health_requirements_met.physical_exam_date",
+        "days_before": 30,
+        "action": "create_task",
+        "task": {
+          "subject": "Schedule annual physical for {child.name}",
+          "assigned_to": "health_staff"
+        }
+      }
+    ]
+  },
+  "reporting": {
+    "pir_required": true,
+    "pir_data_points": [
+      "program_specific_type",
+      "funded_slot_type",
+      "child demographics (from Person entity)",
+      "special_needs",
+      "health_requirements_met",
+      "parent_engagement",
+      "attendance_summary",
+      "child_outcomes"
+    ],
+    "cacfp_required": true,
+    "cacfp_data_points": [
+      "attendance_summary.days_present",
+      "meals_summary (breakfast/lunch/snack counts)"
+    ]
+  }
+}

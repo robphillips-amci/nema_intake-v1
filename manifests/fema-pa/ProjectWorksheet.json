@@ -1,0 +1,151 @@
+{
+  "entity": "ProjectWorksheet",
+  "namespace": "fema-pa",
+  "version": "1.0.0",
+  "description": "Core FEMA Public Assistance funding request. Each PW represents one eligible project seeking reimbursement.",
+  "fields": [
+    {
+      "name": "pw_number",
+      "type": "string",
+      "required": true,
+      "unique": true,
+      "auto_generated": true,
+      "pattern": "PW-{disaster_number}-{sequence}",
+      "description": "Project Worksheet number"
+    },
+    {
+      "name": "disaster_number",
+      "type": "string",
+      "required": true,
+      "description": "FEMA disaster declaration number"
+    },
+    {
+      "name": "fema_pa_id",
+      "type": "string",
+      "required": true,
+      "description": "Applicant's FEMA Public Assistance identifier"
+    },
+    {
+      "name": "project_title",
+      "type": "string",
+      "required": true,
+      "description": "Brief project title"
+    },
+    {
+      "name": "damage_description",
+      "type": "text",
+      "required": true,
+      "description": "Detailed damage description"
+    },
+    {
+      "name": "scope_of_work",
+      "type": "text",
+      "required": true,
+      "description": "Detailed scope of work for repairs/restoration"
+    },
+    {
+      "name": "category",
+      "type": "enum",
+      "values": ["a_debris_removal", "b_emergency_protective", "c_roads_bridges", "d_water_control", "e_buildings_equipment", "f_utilities", "g_parks_recreation"],
+      "required": true,
+      "description": "FEMA PA work category"
+    },
+    {
+      "name": "project_size",
+      "type": "enum",
+      "values": ["small", "large"],
+      "computed": true,
+      "description": "Project size based on annual threshold (FY2026: $1,062,900)"
+    },
+    {
+      "name": "estimated_cost",
+      "type": "decimal",
+      "required": true,
+      "description": "Estimated project cost"
+    },
+    {
+      "name": "actual_cost",
+      "type": "decimal",
+      "description": "Actual documented cost (required for large projects)"
+    },
+    {
+      "name": "federal_share_percentage",
+      "type": "decimal",
+      "default": 75,
+      "description": "Federal cost share percentage (typically 75%, can be 90-100%)"
+    },
+    {
+      "name": "incident_start_date",
+      "type": "date",
+      "required": true,
+      "description": "Date incident occurred or emergency work started"
+    },
+    {
+      "name": "incident_end_date",
+      "type": "date",
+      "description": "Date incident ended or emergency work completed"
+    },
+    {
+      "name": "rpa_submission_deadline",
+      "type": "date",
+      "computed": true,
+      "description": "Request for Public Assistance deadline (declaration + 30 days)"
+    },
+    {
+      "name": "completion_deadline",
+      "type": "date",
+      "computed": true,
+      "description": "Work completion deadline (Cat A/B = 6mo, Cat C-G = 18mo)"
+    },
+    {
+      "name": "work_type",
+      "type": "enum",
+      "values": ["emergency", "permanent", "improved_project", "alternate_project"],
+      "required": true,
+      "description": "Type of work being performed"
+    },
+    {
+      "name": "primary_facility_id",
+      "type": "reference",
+      "references": "Facility",
+      "description": "Primary facility affected by this project"
+    }
+  ],
+  "capabilities": [
+    {
+      "capability": "audit",
+      "binding": "always"
+    },
+    {
+      "capability": "assignment",
+      "binding": "always"
+    },
+    {
+      "capability": "approval",
+      "binding": "always"
+    },
+    {
+      "capability": "sla",
+      "binding": "always"
+    },
+    {
+      "capability": "lifecycle",
+      "binding": "always"
+    }
+  ],
+  "lifecycle": {
+    "states": ["draft", "ready_for_review", "submitted_to_fema", "under_fema_review", "obligated", "in_progress", "completed", "closed"],
+    "initial": "draft",
+    "transitions": [
+      { "from": "draft", "to": "ready_for_review" },
+      { "from": "ready_for_review", "to": "draft" },
+      { "from": "ready_for_review", "to": "submitted_to_fema" },
+      { "from": "submitted_to_fema", "to": "under_fema_review" },
+      { "from": "under_fema_review", "to": "ready_for_review" },
+      { "from": "under_fema_review", "to": "obligated" },
+      { "from": "obligated", "to": "in_progress" },
+      { "from": "in_progress", "to": "completed" },
+      { "from": "completed", "to": "closed" }
+    ]
+  }
+}

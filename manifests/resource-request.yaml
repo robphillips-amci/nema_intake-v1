@@ -1,0 +1,130 @@
+entity: ResourceRequest
+namespace: emergency_management
+version: "1.1.0"
+description: Request for resources during emergency operations
+
+fields:
+  - name: title
+    type: string
+    required: true
+
+  - name: description
+    type: string
+
+  - name: urgency
+    type: enum
+    values: [routine, urgent, immediate]
+    default: routine
+    required: true
+
+  - name: estimated_cost
+    type: integer
+
+  - name: resource_type
+    type: string
+    required: true
+
+  - name: assigned_to
+    type: user_reference
+
+  - name: requesting_jurisdiction
+    type: reference
+    target: Jurisdiction
+    required: true
+
+  - name: fulfilling_jurisdiction
+    type: reference
+    target: Jurisdiction
+
+capabilities:
+  - capability: audit
+    binding: always
+
+  - capability: assignment
+    binding: always
+    config:
+      assignment_rules: [jurisdiction_based]
+
+  - capability: escalation
+    binding: conditional
+    when:
+      field: urgency
+      operator: "=="
+      value: immediate
+    config:
+      threshold_minutes: 15
+      escalate_to: role:regional_coordinator
+
+  - capability: approval
+    binding: conditional
+    when:
+      field: estimated_cost
+      operator: ">"
+      value: 50000
+    config:
+      blocks_transitions_to: [assigned, in_progress]
+      approver_roles: [state_coordinator, finance_officer]
+      auto_request_on_transition_to: [pending_approval]
+
+  - capability: sla
+    binding: conditional
+    when:
+      field: urgency
+      operator: in
+      values: [immediate, urgent]
+    config:
+      target_minutes:
+        immediate: 60
+        urgent: 240
+      target_field: urgency
+      pause_on_states: [pending_approval, on_hold]
+      complete_on_states: [fulfilled, closed]
+
+conflict_resolutions:
+  - capabilities: [escalation, approval]
+    resolution: pause_escalation_during_approval
+
+  - capabilities: [sla, approval]
+    resolution: pause_sla_during_approval
+
+  - capabilities: [escalation, sla]
+    resolution: independent_tracking
+
+lifecycle:
+  states: [draft, submitted, pending_approval, assigned, in_progress, fulfilled, on_hold, closed]
+  initial: draft
+  transitions:
+    - from: draft
+      to: submitted
+      requires: [title, requesting_jurisdiction, resource_type]
+
+    - from: submitted
+      to: pending_approval
+
+    - from: submitted
+      to: assigned
+      on: assignment_made
+
+    - from: pending_approval
+      to: assigned
+      on: approval_granted
+
+    - from: assigned
+      to: in_progress
+      on: work_started
+
+    - from: in_progress
+      to: fulfilled
+      on: request_fulfilled
+
+    - from: [submitted, assigned, in_progress]
+      to: on_hold
+      on: put_on_hold
+
+    - from: on_hold
+      to: assigned
+      on: resume
+
+    - from: [draft, submitted, pending_approval, assigned, in_progress, fulfilled, on_hold]
+      to: closed
+      on: request_closed

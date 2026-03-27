@@ -1,0 +1,82 @@
+name: Generate Code from Manifests
+
+on:
+  push:
+    paths:
+      - 'manifests/**/*.json'
+  workflow_dispatch:
+    inputs:
+      app_name:
+        description: 'App name to generate (leave empty for all apps)'
+        required: false
+        type: string
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build shared packages
+        run: npm run build:packages
+
+      - name: Generate code for specific app
+        if: github.event.inputs.app_name != ''
+        run: |
+          APP_NAME="${{ github.event.inputs.app_name }}"
+          echo "Generating code for: $APP_NAME"
+          npm run generate:openapi "$APP_NAME"
+          npm run generate:routes "$APP_NAME"
+          npm run generate:schemas "$APP_NAME"
+          npm run generate:migrations "$APP_NAME"
+          npm run generate:repositories "$APP_NAME"
+          npm run generate:runtime "$APP_NAME"
+          npm run generate:tests "$APP_NAME"
+
+      - name: Generate code for all apps
+        if: github.event.inputs.app_name == ''
+        run: bash scripts/generate-all-apps.sh
+
+      - name: Check for changes
+        id: changes
+        run: |
+          git diff --quiet || echo "has_changes=true" >> $GITHUB_OUTPUT
+
+      - name: Commit generated code
+        if: steps.changes.outputs.has_changes == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+
+          if [ -n "${{ github.event.inputs.app_name }}" ]; then
+            APP_NAME="${{ github.event.inputs.app_name }}"
+            git add apps/$APP_NAME/generated/ apps/$APP_NAME/runtime/ apps/$APP_NAME/tests/
+            COMMIT_MSG="chore: regenerate code for $APP_NAME"
+          else
+            git add apps/*/generated/ apps/*/runtime/ apps/*/tests/
+            COMMIT_MSG="chore: regenerate code from manifests"
+          fi
+
+          git commit -m "$COMMIT_MSG
+
+          - Updated OpenAPI specifications
+          - Updated route handlers
+          - Updated Zod schemas
+          - Updated database migrations
+          - Updated repositories
+          - Updated runtime composition
+          - Updated API tests
+
+          [skip ci]"
+          git push

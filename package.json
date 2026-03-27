@@ -1,0 +1,58 @@
+{
+  "name": "cohesive-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AI-native enterprise platform with behavior manifests",
+  "main": "dist/index.js",
+  "workspaces": [
+    "src",
+    "packages/@cohesive/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "build:packages": "npm run build --workspaces --if-present",
+    "dev": "npm run dev --workspace=@cohesive/governance",
+    "build": "npm run build --workspace=@cohesive/governance",
+    "start": "npm run start --workspace=@cohesive/governance",
+    "cli": "npm run cli --workspace=@cohesive/governance",
+    "test": "vitest",
+    "test:run": "vitest run",
+    "lint": "eslint src/",
+    "format": "prettier --write \"src/**/*.ts\"",
+    "db:migrate": "tsx src/infrastructure/storage/migrate.ts",
+    "generate:openapi": "tsx src/generation/generators/cli.ts",
+    "generate:routes": "tsx src/generation/generators/route-cli.ts",
+    "generate:schemas": "tsx src/generation/generators/schema-cli.ts",
+    "generate:migrations": "tsx src/generation/generators/migration-cli.ts",
+    "generate:repositories": "tsx src/generation/generators/repository-cli.ts",
+    "generate:runtime": "tsx src/generation/generators/runtime-cli.ts",
+    "generate:hooks": "tsx src/generation/generators/hooks-cli.ts",
+    "generate:ui": "tsx src/generation/generators/ui-cli.ts",
+    "generate:tests": "tsx src/generation/generators/test-cli.ts",
+    "generate:all": "bash scripts/generate-all-apps.sh",
+    "init-app": "tsx scripts/init-app.ts",
+    "generate:app": "tsx scripts/generate-app.ts"
+  },
+  "keywords": [
+    "ai",
+    "enterprise",
+    "platform",
+    "governance"
+  ],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.3"
+  },
+  "devDependencies": {
+    "@faker-js/faker": "^9.3.0",
+    "@typescript-eslint/eslint-plugin": "^8.53.1",
+    "@typescript-eslint/parser": "^8.53.1",
+    "eslint": "^9.39.2",
+    "jsdom": "^28.0.0",
+    "prettier": "^3.8.1",
+    "vitest": "^4.0.17"
+  }
+}

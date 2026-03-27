@@ -1,0 +1,69 @@
+{
+  "entity": "Location",
+  "namespace": "emergency",
+  "version": "1.0.0",
+  "description": "Physical location in emergency management system (shelter, hospital, fire station, police station, command center)",
+  "fields": [
+    {
+      "name": "name",
+      "type": "string",
+      "required": true,
+      "description": "Name of the location"
+    },
+    {
+      "name": "address",
+      "type": "string",
+      "required": false,
+      "description": "Physical street address"
+    },
+    {
+      "name": "coordinates",
+      "type": "object",
+      "required": false,
+      "description": "Geographic coordinates (latitude, longitude)",
+      "schema": {
+        "latitude": {
+          "type": "number"
+        },
+        "longitude": {
+          "type": "number"
+        }
+      }
+    },
+    {
+      "name": "capacity",
+      "type": "integer",
+      "required": false,
+      "description": "Maximum capacity of the location"
+    },
+    {
+      "name": "type",
+      "type": "enum",
+      "required": true,
+      "values": ["shelter", "hospital", "fire_station", "police_station", "command_center"],
+      "description": "Type of location"
+    }
+  ],
+  "capabilities": [
+    {
+      "capability": "audit",
+      "binding": "always"
+    }
+  ],
+  "lifecycle": {
+    "states": ["active", "inactive"],
+    "initial": "active",
+    "transitions": [
+      {
+        "from": "active",
+        "to": "inactive",
+        "on": "deactivate"
+      },
+      {
+        "from": "inactive",
+        "to": "active",
+        "on": "activate"
+      }
+    ]
+  }
+}

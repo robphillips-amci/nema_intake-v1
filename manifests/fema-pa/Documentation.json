@@ -1,0 +1,57 @@
+{
+  "entity": "Documentation",
+  "namespace": "fema-pa",
+  "version": "1.0.0",
+  "description": "Supporting documents attached to Project Worksheets (invoices, payroll, timesheets, photos, contracts)",
+  "fields": [
+    {
+      "name": "project_worksheet_id",
+      "type": "reference",
+      "references": "ProjectWorksheet",
+      "required": true,
+      "description": "Project Worksheet this document supports"
+    },
+    {
+      "name": "document_type",
+      "type": "enum",
+      "values": ["invoice", "payroll", "timesheets", "photos", "contracts", "force_account", "insurance_policy", "procurement", "other"],
+      "required": true,
+      "description": "Type of document"
+    },
+    {
+      "name": "file_name",
+      "type": "string",
+      "required": true,
+      "description": "Original file name"
+    },
+    {
+      "name": "file_reference",
+      "type": "string",
+      "required": true,
+      "description": "File storage path or reference"
+    },
+    {
+      "name": "upload_date",
+      "type": "date",
+      "auto_generated": true,
+      "description": "Date document was uploaded"
+    },
+    {
+      "name": "uploaded_by",
+      "type": "string",
+      "required": true,
+      "description": "User who uploaded the document"
+    },
+    {
+      "name": "description",
+      "type": "text",
+      "description": "Document description or notes"
+    }
+  ],
+  "capabilities": [
+    {
+      "capability": "audit",
+      "binding": "always"
+    }
+  ]
+}

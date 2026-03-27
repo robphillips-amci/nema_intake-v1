@@ -1,0 +1,111 @@
+import { z } from 'zod';
+
+// Full schema with all database fields
+export const DocumentSchema = z.object({
+  document_number: z.string(),
+  document_type: z.enum(['id_drivers_license', 'id_state_id', 'birth_certificate', 'social_security_card', 'income_proof_paystub', 'income_proof_tax_return', 'income_proof_benefit_letter', 'immunization_record', 'medical_exam', 'dental_exam', 'iep', 'ifsp', 'consent_photo_video', 'consent_medical_treatment', 'consent_information_sharing', 'consent_background_check', 'application_form', 'enrollment_form', 'home_visit_report', 'inspection_report', 'weatherization_audit', 'weatherization_work_order', 'contractor_invoice', 'lease_agreement', 'income_certification_hud', 'approval_letter', 'denial_letter', 'referral_letter', 'volunteer_agreement', 'background_check_result', 'training_certificate', 'photo_before', 'photo_after', 'other']),
+  document_category: z.enum(['identification', 'income_verification', 'health_medical', 'consent_permission', 'application_enrollment', 'case_notes', 'inspection_audit', 'financial', 'legal', 'correspondence', 'photo', 'other']),
+  file_name: z.string(),
+  file_path: z.string(),
+  file_size_bytes: z.number().int(),
+  mime_type: z.string(),
+  uploaded_by: z.string(),
+  upload_date: z.coerce.date(),
+  upload_method: z.enum(['staff_upload', 'kiosk_scan', 'kiosk_photo', 'online_portal', 'email', 'scanned_paper']),
+  description: z.string().nullish(),
+  document_date: z.coerce.date().nullish(),
+  expiration_date: z.coerce.date().nullish(),
+  expired: z.boolean().nullish(),
+  days_until_expiration: z.number().int().nullish(),
+  verified_by: z.string().nullish(),
+  verified_date: z.coerce.date().nullish(),
+  verification_notes: z.string().nullish(),
+  requires_signature: z.boolean(),
+  signature_status: z.enum(['not_required', 'pending', 'signed', 'declined']).nullish(),
+  signed_by: z.string().nullish(),
+  signature_date: z.coerce.date().nullish(),
+  signature_ip_address: z.string().nullish(),
+  signature_method: z.enum(['wet_signature', 'tablet_signature', 'docusign', 'adobe_sign', 'online_portal']).nullish(),
+  signature_envelope_id: z.string().nullish(),
+  document_version: z.number().int(),
+  replaces_document_id: z.string().nullish(),
+  tags: z.array(z.string()).nullish(),
+  confidential: z.boolean(),
+  id: z.string().uuid(),
+  created_at: z.coerce.date(),
+  updated_at: z.coerce.date(),
+  deleted_at: z.coerce.date().nullish(),
+  version: z.number().int()
+});
+
+// Input schema for create operations (excludes system-generated fields)
+export const CreateDocumentSchema = z.object({
+  document_number: z.string(),
+  document_type: z.enum(['id_drivers_license', 'id_state_id', 'birth_certificate', 'social_security_card', 'income_proof_paystub', 'income_proof_tax_return', 'income_proof_benefit_letter', 'immunization_record', 'medical_exam', 'dental_exam', 'iep', 'ifsp', 'consent_photo_video', 'consent_medical_treatment', 'consent_information_sharing', 'consent_background_check', 'application_form', 'enrollment_form', 'home_visit_report', 'inspection_report', 'weatherization_audit', 'weatherization_work_order', 'contractor_invoice', 'lease_agreement', 'income_certification_hud', 'approval_letter', 'denial_letter', 'referral_letter', 'volunteer_agreement', 'background_check_result', 'training_certificate', 'photo_before', 'photo_after', 'other']),
+  document_category: z.enum(['identification', 'income_verification', 'health_medical', 'consent_permission', 'application_enrollment', 'case_notes', 'inspection_audit', 'financial', 'legal', 'correspondence', 'photo', 'other']),
+  file_name: z.string(),
+  file_path: z.string(),
+  file_size_bytes: z.number().int(),
+  mime_type: z.string(),
+  uploaded_by: z.string(),
+  upload_date: z.string().datetime(),
+  upload_method: z.enum(['staff_upload', 'kiosk_scan', 'kiosk_photo', 'online_portal', 'email', 'scanned_paper']),
+  description: z.string().nullish(),
+  document_date: z.string().date().nullish(),
+  expiration_date: z.string().date().nullish(),
+  expired: z.boolean().nullish(),
+  days_until_expiration: z.number().int().nullish(),
+  verified_by: z.string().nullish(),
+  verified_date: z.string().date().nullish(),
+  verification_notes: z.string().nullish(),
+  requires_signature: z.boolean(),
+  signature_status: z.enum(['not_required', 'pending', 'signed', 'declined']).nullish(),
+  signed_by: z.string().nullish(),
+  signature_date: z.string().datetime().nullish(),
+  signature_ip_address: z.string().nullish(),
+  signature_method: z.enum(['wet_signature', 'tablet_signature', 'docusign', 'adobe_sign', 'online_portal']).nullish(),
+  signature_envelope_id: z.string().nullish(),
+  document_version: z.number().int(),
+  replaces_document_id: z.string().nullish(),
+  tags: z.array(z.string()).nullish(),
+  confidential: z.boolean()
+});
+
+// Input schema for update operations (all fields optional, excludes system-generated fields)
+// Includes version field for optimistic locking
+export const UpdateDocumentSchema = z.object({
+  document_number: z.string(),
+  document_type: z.enum(['id_drivers_license', 'id_state_id', 'birth_certificate', 'social_security_card', 'income_proof_paystub', 'income_proof_tax_return', 'income_proof_benefit_letter', 'immunization_record', 'medical_exam', 'dental_exam', 'iep', 'ifsp', 'consent_photo_video', 'consent_medical_treatment', 'consent_information_sharing', 'consent_background_check', 'application_form', 'enrollment_form', 'home_visit_report', 'inspection_report', 'weatherization_audit', 'weatherization_work_order', 'contractor_invoice', 'lease_agreement', 'income_certification_hud', 'approval_letter', 'denial_letter', 'referral_letter', 'volunteer_agreement', 'background_check_result', 'training_certificate', 'photo_before', 'photo_after', 'other']),
+  document_category: z.enum(['identification', 'income_verification', 'health_medical', 'consent_permission', 'application_enrollment', 'case_notes', 'inspection_audit', 'financial', 'legal', 'correspondence', 'photo', 'other']),
+  file_name: z.string(),
+  file_path: z.string(),
+  file_size_bytes: z.number().int(),
+  mime_type: z.string(),
+  uploaded_by: z.string(),
+  upload_date: z.string().datetime(),
+  upload_method: z.enum(['staff_upload', 'kiosk_scan', 'kiosk_photo', 'online_portal', 'email', 'scanned_paper']),
+  description: z.string().nullish(),
+  document_date: z.string().date().nullish(),
+  expiration_date: z.string().date().nullish(),
+  expired: z.boolean().nullish(),
+  days_until_expiration: z.number().int().nullish(),
+  verified_by: z.string().nullish(),
+  verified_date: z.string().date().nullish(),
+  verification_notes: z.string().nullish(),
+  requires_signature: z.boolean(),
+  signature_status: z.enum(['not_required', 'pending', 'signed', 'declined']).nullish(),
+  signed_by: z.string().nullish(),
+  signature_date: z.string().datetime().nullish(),
+  signature_ip_address: z.string().nullish(),
+  signature_method: z.enum(['wet_signature', 'tablet_signature', 'docusign', 'adobe_sign', 'online_portal']).nullish(),
+  signature_envelope_id: z.string().nullish(),
+  document_version: z.number().int(),
+  replaces_document_id: z.string().nullish(),
+  tags: z.array(z.string()).nullish(),
+  confidential: z.boolean(),
+  version: z.number().int().optional()
+}).partial();
+
+export type Document = z.infer<typeof DocumentSchema>;
+export type CreateDocument = z.infer<typeof CreateDocumentSchema>;
+export type UpdateDocument = z.infer<typeof UpdateDocumentSchema>;

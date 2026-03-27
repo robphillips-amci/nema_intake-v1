@@ -1,0 +1,51 @@
+
+-- Drop table if exists (for development/testing - allows clean regeneration)
+DROP TABLE IF EXISTS survivorhouseholds CASCADE;
+
+CREATE TABLE survivorhouseholds (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+disaster_event_id UUID NOT NULL,
+household_number VARCHAR(255) NOT NULL,
+head_survivor_id UUID,
+household_size INTEGER NOT NULL,
+damaged_address TEXT NOT NULL,
+damaged_address_county VARCHAR(255) NOT NULL,
+damaged_address_state VARCHAR(255) NOT NULL,
+damaged_address_zip VARCHAR(255) NOT NULL,
+current_address TEXT,
+is_displaced BOOLEAN NOT NULL,
+owns_or_rents VARCHAR(50) CHECK (owns_or_rents IN ('own', 'rent', 'living_with_others', 'homeless_before_disaster')) NOT NULL,
+damage_level VARCHAR(50) CHECK (damage_level IN ('none', 'minor', 'major', 'destroyed', 'inaccessible')) NOT NULL,
+home_habitable BOOLEAN NOT NULL,
+water_damage_height VARCHAR(50) CHECK (water_damage_height IN ('none', 'under_18_inches', 'over_18_inches', 'unknown')),
+pre_disaster_annual_income TEXT NOT NULL,
+current_annual_income TEXT,
+income_verified BOOLEAN,
+receives_snap BOOLEAN,
+receives_tanf BOOLEAN,
+receives_ssi BOOLEAN,
+has_homeowners_insurance BOOLEAN NOT NULL,
+has_flood_insurance BOOLEAN NOT NULL,
+has_renters_insurance BOOLEAN,
+insurance_claim_filed BOOLEAN,
+insurance_settlement_amount TEXT,
+insurance_claim_status VARCHAR(50) CHECK (insurance_claim_status IN ('not_filed', 'filed_pending', 'partial_payment', 'fully_paid', 'denied')),
+personal_property_damaged BOOLEAN,
+vehicle_damaged BOOLEAN,
+has_disaster_related_death BOOLEAN,
+needs_temporary_housing BOOLEAN,
+needs_home_repair BOOLEAN,
+has_medical_needs BOOLEAN,
+has_childcare_needs BOOLEAN,
+employment_impacted BOOLEAN,
+consent_share_information BOOLEAN NOT NULL,
+consent_date DATE,
+status VARCHAR(50) CHECK (status IN ('draft', 'submitted', 'in_review', 'determined', 'closed')) NOT NULL,
+  state VARCHAR(50) NOT NULL DEFAULT 'draft' CHECK (state IN ('draft', 'submitted', 'in_review', 'determined', 'closed')),
+  created_at TIMESTAMP NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMP NOT NULL DEFAULT NOW(),
+  deleted_at TIMESTAMP,
+  version INTEGER NOT NULL DEFAULT 1
+);
+
+CREATE INDEX IF NOT EXISTS idx_survivorhouseholds_deleted ON survivorhouseholds(deleted_at) WHERE deleted_at IS NULL;

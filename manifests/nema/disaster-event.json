@@ -1,0 +1,178 @@
+{
+  "entity": "DisasterEvent",
+  "namespace": "nema",
+  "version": "1.0",
+  "description": "Tracks declared disasters with eligible counties, active programs, and configuration for survivor intake.",
+  "capabilities": [
+    "audit",
+    "lifecycle"
+  ],
+  "fields": [
+    {
+      "name": "disaster_number",
+      "type": "string",
+      "required": true,
+      "unique": true,
+      "description": "FEMA disaster number (e.g., DR-4806-NC) or state disaster ID"
+    },
+    {
+      "name": "disaster_name",
+      "type": "string",
+      "required": true,
+      "description": "Human-readable name (e.g., Hurricane Milton, NC Flooding 2024)"
+    },
+    {
+      "name": "disaster_type",
+      "type": "enum",
+      "required": true,
+      "values": [
+        "hurricane",
+        "flood",
+        "tornado",
+        "wildfire",
+        "earthquake",
+        "winter_storm",
+        "severe_storm",
+        "mudslide",
+        "other"
+      ]
+    },
+    {
+      "name": "state_abbr",
+      "type": "string",
+      "required": true,
+      "description": "State abbreviation (NC, FL, etc.)"
+    },
+    {
+      "name": "declared_counties",
+      "type": "array",
+      "items": { "type": "string" },
+      "required": true,
+      "description": "Counties included in the disaster declaration for Individual Assistance"
+    },
+    {
+      "name": "declaration_date",
+      "type": "date",
+      "required": true,
+      "description": "Date the disaster was officially declared"
+    },
+    {
+      "name": "incident_period_start",
+      "type": "date",
+      "required": true,
+      "description": "Start of the incident period"
+    },
+    {
+      "name": "incident_period_end",
+      "type": "date",
+      "required": false,
+      "description": "End of the incident period (null if ongoing)"
+    },
+    {
+      "name": "intake_open_date",
+      "type": "date",
+      "required": true,
+      "description": "When survivor intake opens"
+    },
+    {
+      "name": "intake_close_date",
+      "type": "date",
+      "required": false,
+      "description": "When survivor intake closes (typically 60 days from declaration)"
+    },
+    {
+      "name": "fema_ia_available",
+      "type": "boolean",
+      "required": true,
+      "default": true,
+      "description": "Whether FEMA Individual Assistance is available"
+    },
+    {
+      "name": "sba_loans_available",
+      "type": "boolean",
+      "required": true,
+      "default": true,
+      "description": "Whether SBA disaster loans are available"
+    },
+    {
+      "name": "welcome_message",
+      "type": "text",
+      "required": false,
+      "description": "Custom welcome message for this disaster (from governor/county)"
+    },
+    {
+      "name": "contact_phone",
+      "type": "string",
+      "required": false,
+      "description": "Local assistance hotline number"
+    },
+    {
+      "name": "drc_locations",
+      "type": "json",
+      "required": false,
+      "description": "Array of Disaster Recovery Center addresses and hours"
+    },
+    {
+      "name": "is_active",
+      "type": "boolean",
+      "required": true,
+      "default": true
+    }
+  ],
+  "relationships": [
+    {
+      "entity": "SurvivorHousehold",
+      "type": "one-to-many",
+      "foreignKey": "disaster_event_id",
+      "description": "Households affected by this disaster"
+    },
+    {
+      "entity": "DisasterProgram",
+      "type": "one-to-many",
+      "foreignKey": "disaster_event_id",
+      "description": "Programs available for this disaster"
+    }
+  ],
+  "lifecycle": {
+    "states": [
+      {
+        "name": "intake_open",
+        "description": "Accepting new survivor applications"
+      },
+      {
+        "name": "intake_closed",
+        "description": "No longer accepting new applications, processing existing"
+      },
+      {
+        "name": "assistance_active",
+        "description": "Assistance being distributed, no new intake"
+      },
+      {
+        "name": "closed",
+        "description": "Disaster response complete"
+      }
+    ],
+    "transitions": [
+      { "from": "intake_open", "to": "intake_closed" },
+      { "from": "intake_closed", "to": "assistance_active" },
+      { "from": "assistance_active", "to": "closed" },
+      { "from": "intake_open", "to": "assistance_active" }
+    ]
+  },
+  "security": {
+    "roles": [
+      {
+        "role": "survivor",
+        "permissions": ["read"]
+      },
+      {
+        "role": "case_manager",
+        "permissions": ["read"]
+      },
+      {
+        "role": "admin",
+        "permissions": ["read", "update", "create"]
+      }
+    ]
+  }
+}

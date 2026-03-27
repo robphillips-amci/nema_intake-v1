@@ -1,0 +1,38 @@
+{
+  "id": "escalation",
+  "name": "escalation",
+  "type": "capability",
+  "description": "Adds escalation workflows for critical items",
+  "parameters": [
+    {
+      "name": "threshold_minutes",
+      "type": "integer",
+      "required": true,
+      "description": "Minutes before escalation triggers"
+    },
+    {
+      "name": "escalate_to",
+      "type": "string",
+      "required": true,
+      "description": "Role or user to escalate to (e.g., 'role:manager')"
+    }
+  ],
+  "fieldsAdded": [
+    {
+      "name": "escalated",
+      "type": "boolean",
+      "description": "Whether this has been escalated",
+      "default": false
+    },
+    {
+      "name": "escalated_at",
+      "type": "timestamp",
+      "description": "When escalation occurred"
+    },
+    {
+      "name": "escalated_to",
+      "type": "user_reference",
+      "description": "User who received the escalation"
+    }
+  ]
+}

@@ -1,0 +1,484 @@
+openapi: 3.1.0
+info:
+  title: Policy API
+  version: 1.0.0
+  description: Generated API for Policy entity
+servers:
+  - url: https://api.example.com/api/v1
+paths:
+  /policies:
+    get:
+      summary: List policies
+      operationId: listPolicys
+      tags:
+        - Policy
+      parameters:
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/Sort"
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Policy"
+                  meta:
+                    type: object
+                    properties:
+                      page:
+                        type: integer
+                      limit:
+                        type: integer
+                      total:
+                        type: integer
+    post:
+      summary: Create Policy
+      operationId: createPolicy
+      tags:
+        - Policy
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Policy"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Policy"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+  /policies/{id}:
+    get:
+      summary: Get Policy
+      operationId: getPolicy
+      tags:
+        - Policy
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Policy"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    patch:
+      summary: Update Policy
+      operationId: updatePolicy
+      tags:
+        - Policy
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Policy"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Policy"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      summary: Delete Policy
+      operationId: deletePolicy
+      tags:
+        - Policy
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /policies/{id}/transitions/active:
+    post:
+      summary: Transition Policy to active
+      operationId: activePolicy
+      tags:
+        - Policy
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Transition successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Policy"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /policies/{id}/transitions/superseded:
+    post:
+      summary: Transition Policy to superseded
+      operationId: supersededPolicy
+      tags:
+        - Policy
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Transition successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Policy"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /policies/{id}/audit:
+    get:
+      summary: Get Policy audit trail
+      operationId: getPolicyAudit
+      tags:
+        - Policy
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Audit trail
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AuditLogEntry"
+  /policies/{id}/approvals:
+    get:
+      summary: Get Policy approvals
+      operationId: getPolicyApprovals
+      tags:
+        - Policy
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Approval history
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    approved_by:
+                      type: string
+                      format: uuid
+                    approved_at:
+                      type: string
+                      format: date-time
+                    rejection_reason:
+                      type:
+                        - string
+                        - "null"
+    post:
+      summary: Request approval for Policy
+      operationId: requestPolicyApproval
+      tags:
+        - Policy
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                approver:
+                  type: string
+                  format: uuid
+                notes:
+                  type: string
+      responses:
+        "200":
+          description: Approval requested
+components:
+  schemas:
+    BaseEntity:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        deleted_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        version:
+          type: integer
+      required:
+        - id
+        - created_at
+        - updated_at
+        - version
+    AuditableEntity:
+      allOf:
+        - $ref: "#/components/schemas/BaseEntity"
+        - type: object
+          properties:
+            created_by:
+              type: string
+              format: uuid
+            updated_by:
+              type: string
+              format: uuid
+          required:
+            - created_by
+            - updated_by
+    AssignableEntity:
+      type: object
+      properties:
+        assigned_to:
+          type:
+            - string
+            - "null"
+          format: uuid
+        assigned_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        assigned_by:
+          type:
+            - string
+            - "null"
+          format: uuid
+    AuditLogEntry:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        entity:
+          type: string
+        entity_id:
+          type: string
+          format: uuid
+        action:
+          type: string
+          enum:
+            - create
+            - update
+            - delete
+            - state_change
+        changed_by:
+          type: string
+          format: uuid
+        changed_at:
+          type: string
+          format: date-time
+        changes:
+          type: object
+        previous_values:
+          type: object
+        new_values:
+          type: object
+    Policy:
+      allOf:
+        - $ref: "#/components/schemas/AuditableEntity"
+        - type: object
+          properties:
+            policy_type:
+              type: string
+              enum:
+                - pay
+                - procurement
+                - travel
+                - mutual_aid
+              description: Type of policy
+            policy_name:
+              type: string
+              description: Policy name or title
+            effective_date:
+              type: string
+              format: date
+              description: Effective date - MUST pre-date disaster declaration for FEMA
+                eligibility
+            policy_document:
+              type: string
+              description: File reference to uploaded policy document (PDF/DOCX)
+            overtime_trigger_daily:
+              type: string
+              description: Hours per day before overtime applies (for pay policies)
+            overtime_trigger_weekly:
+              type: string
+              description: Hours per week before overtime applies (for pay policies)
+            hazard_pay_criteria:
+              type: string
+              description: Non-discretionary criteria for hazard pay activation
+            callback_pay_criteria:
+              type: string
+              description: Non-discretionary criteria for callback pay
+            micropurchase_threshold:
+              type: string
+              description: Micro-purchase threshold - must be ≤ $50,000 (federal maximum)
+            simplified_acquisition_threshold:
+              type: string
+              description: Simplified acquisition threshold - must be ≤ $350,000 (federal
+                maximum)
+            has_contingency_clause:
+              type: boolean
+              description: Whether policy contains contingency language (FEMA will deny if
+                true)
+            uniformly_applied:
+              type: boolean
+              description: Whether policy is applied uniformly regardless of disaster
+                declaration
+            ai_validation_results:
+              type: object
+              description: AI-parsed policy compliance check results
+          required:
+            - policy_type
+            - policy_name
+            - effective_date
+            - policy_document
+  responses:
+    BadRequest:
+      description: Bad Request
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              message:
+                type: string
+    NotFound:
+      description: Not Found
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              message:
+                type: string
+    Conflict:
+      description: Conflict - Transition not allowed
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              message:
+                type: string
+              details:
+                type: object
+                properties:
+                  current_state:
+                    type: string
+                  attempted_transition:
+                    type: string
+                  allowed_transitions:
+                    type: array
+                    items:
+                      type: string
+    Forbidden:
+      description: Forbidden - Capability not available
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              message:
+                type: string
+              details:
+                type: object
+                properties:
+                  capability:
+                    type: string
+                  reason:
+                    type: string
+  parameters:
+    Page:
+      name: page
+      in: query
+      schema:
+        type: integer
+        default: 1
+    Limit:
+      name: limit
+      in: query
+      schema:
+        type: integer
+        default: 50
+    Sort:
+      name: sort
+      in: query
+      schema:
+        type: string

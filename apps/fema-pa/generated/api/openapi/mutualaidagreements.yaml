@@ -1,0 +1,478 @@
+openapi: 3.1.0
+info:
+  title: MutualAidAgreement API
+  version: 1.0.0
+  description: Generated API for MutualAidAgreement entity
+servers:
+  - url: https://api.example.com/api/v1
+paths:
+  /mutualaidagreements:
+    get:
+      summary: List mutualaidagreements
+      operationId: listMutualAidAgreements
+      tags:
+        - MutualAidAgreement
+      parameters:
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/Sort"
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/MutualAidAgreement"
+                  meta:
+                    type: object
+                    properties:
+                      page:
+                        type: integer
+                      limit:
+                        type: integer
+                      total:
+                        type: integer
+    post:
+      summary: Create MutualAidAgreement
+      operationId: createMutualAidAgreement
+      tags:
+        - MutualAidAgreement
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MutualAidAgreement"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MutualAidAgreement"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+  /mutualaidagreements/{id}:
+    get:
+      summary: Get MutualAidAgreement
+      operationId: getMutualAidAgreement
+      tags:
+        - MutualAidAgreement
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MutualAidAgreement"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    patch:
+      summary: Update MutualAidAgreement
+      operationId: updateMutualAidAgreement
+      tags:
+        - MutualAidAgreement
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MutualAidAgreement"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MutualAidAgreement"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      summary: Delete MutualAidAgreement
+      operationId: deleteMutualAidAgreement
+      tags:
+        - MutualAidAgreement
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /mutualaidagreements/{id}/transitions/executed:
+    post:
+      summary: Transition MutualAidAgreement to executed
+      operationId: executedMutualAidAgreement
+      tags:
+        - MutualAidAgreement
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Transition successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MutualAidAgreement"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /mutualaidagreements/{id}/transitions/active:
+    post:
+      summary: Transition MutualAidAgreement to active
+      operationId: activeMutualAidAgreement
+      tags:
+        - MutualAidAgreement
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Transition successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MutualAidAgreement"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /mutualaidagreements/{id}/transitions/expired:
+    post:
+      summary: Transition MutualAidAgreement to expired
+      operationId: expiredMutualAidAgreement
+      tags:
+        - MutualAidAgreement
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Transition successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MutualAidAgreement"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /mutualaidagreements/{id}/transitions/terminated:
+    post:
+      summary: Transition MutualAidAgreement to terminated
+      operationId: terminatedMutualAidAgreement
+      tags:
+        - MutualAidAgreement
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Transition successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MutualAidAgreement"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /mutualaidagreements/{id}/audit:
+    get:
+      summary: Get MutualAidAgreement audit trail
+      operationId: getMutualAidAgreementAudit
+      tags:
+        - MutualAidAgreement
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Audit trail
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AuditLogEntry"
+components:
+  schemas:
+    BaseEntity:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        deleted_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        version:
+          type: integer
+      required:
+        - id
+        - created_at
+        - updated_at
+        - version
+    AuditableEntity:
+      allOf:
+        - $ref: "#/components/schemas/BaseEntity"
+        - type: object
+          properties:
+            created_by:
+              type: string
+              format: uuid
+            updated_by:
+              type: string
+              format: uuid
+          required:
+            - created_by
+            - updated_by
+    AssignableEntity:
+      type: object
+      properties:
+        assigned_to:
+          type:
+            - string
+            - "null"
+          format: uuid
+        assigned_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        assigned_by:
+          type:
+            - string
+            - "null"
+          format: uuid
+    AuditLogEntry:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        entity:
+          type: string
+        entity_id:
+          type: string
+          format: uuid
+        action:
+          type: string
+          enum:
+            - create
+            - update
+            - delete
+            - state_change
+        changed_by:
+          type: string
+          format: uuid
+        changed_at:
+          type: string
+          format: date-time
+        changes:
+          type: object
+        previous_values:
+          type: object
+        new_values:
+          type: object
+    MutualAidAgreement:
+      allOf:
+        - $ref: "#/components/schemas/AuditableEntity"
+        - type: object
+          properties:
+            agreement_type:
+              type: string
+              enum:
+                - emac
+                - state_compact
+                - regional
+                - local
+              description: Type of mutual aid agreement
+            agreement_name:
+              type: string
+              description: Agreement name or title
+            parties:
+              type: array
+              items:
+                type: string
+              description: Jurisdictions or entities that are parties to the agreement
+            effective_date:
+              type: string
+              format: date
+              description: Date agreement became effective
+            expiration_date:
+              type: string
+              format: date
+              description: Date agreement expires (if applicable)
+            agreement_document:
+              type: string
+              description: File reference to executed agreement document
+            cost_reimbursement_terms:
+              type: string
+              description: Cost reimbursement terms from agreement
+            resource_types_covered:
+              type: array
+              items:
+                type: string
+              description: NIMS resource type IDs covered by agreement
+            notification_requirements:
+              type: string
+              description: Notification requirements for activation
+            insurance_liability_terms:
+              type: string
+              description: Insurance and liability provisions
+            primary_contact_name:
+              type: string
+              description: Primary contact person
+            primary_contact_email:
+              type: string
+              description: Primary contact email
+            primary_contact_phone:
+              type: string
+              description: Primary contact phone number
+          required:
+            - agreement_type
+            - agreement_name
+            - parties
+            - effective_date
+            - agreement_document
+            - primary_contact_name
+            - primary_contact_email
+            - primary_contact_phone
+  responses:
+    BadRequest:
+      description: Bad Request
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              message:
+                type: string
+    NotFound:
+      description: Not Found
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              message:
+                type: string
+    Conflict:
+      description: Conflict - Transition not allowed
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              message:
+                type: string
+              details:
+                type: object
+                properties:
+                  current_state:
+                    type: string
+                  attempted_transition:
+                    type: string
+                  allowed_transitions:
+                    type: array
+                    items:
+                      type: string
+    Forbidden:
+      description: Forbidden - Capability not available
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              message:
+                type: string
+              details:
+                type: object
+                properties:
+                  capability:
+                    type: string
+                  reason:
+                    type: string
+  parameters:
+    Page:
+      name: page
+      in: query
+      schema:
+        type: integer
+        default: 1
+    Limit:
+      name: limit
+      in: query
+      schema:
+        type: integer
+        default: 50
+    Sort:
+      name: sort
+      in: query
+      schema:
+        type: string

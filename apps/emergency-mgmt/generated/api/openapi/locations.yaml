@@ -1,0 +1,395 @@
+openapi: 3.1.0
+info:
+  title: Location API
+  version: 1.0.0
+  description: Generated API for Location entity
+servers:
+  - url: https://api.example.com/api/v1
+paths:
+  /locations:
+    get:
+      summary: List locations
+      operationId: listLocations
+      tags:
+        - Location
+      parameters:
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/Sort"
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Location"
+                  meta:
+                    type: object
+                    properties:
+                      page:
+                        type: integer
+                      limit:
+                        type: integer
+                      total:
+                        type: integer
+    post:
+      summary: Create Location
+      operationId: createLocation
+      tags:
+        - Location
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Location"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Location"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+  /locations/{id}:
+    get:
+      summary: Get Location
+      operationId: getLocation
+      tags:
+        - Location
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Location"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    patch:
+      summary: Update Location
+      operationId: updateLocation
+      tags:
+        - Location
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Location"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Location"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      summary: Delete Location
+      operationId: deleteLocation
+      tags:
+        - Location
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /locations/{id}/transitions/inactive:
+    post:
+      summary: Transition Location to inactive
+      operationId: inactiveLocation
+      tags:
+        - Location
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Transition successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Location"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /locations/{id}/transitions/active:
+    post:
+      summary: Transition Location to active
+      operationId: activeLocation
+      tags:
+        - Location
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Transition successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Location"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /locations/{id}/audit:
+    get:
+      summary: Get Location audit trail
+      operationId: getLocationAudit
+      tags:
+        - Location
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Audit trail
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AuditLogEntry"
+components:
+  schemas:
+    BaseEntity:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        deleted_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        version:
+          type: integer
+      required:
+        - id
+        - created_at
+        - updated_at
+        - version
+    AuditableEntity:
+      allOf:
+        - $ref: "#/components/schemas/BaseEntity"
+        - type: object
+          properties:
+            created_by:
+              type: string
+              format: uuid
+            updated_by:
+              type: string
+              format: uuid
+          required:
+            - created_by
+            - updated_by
+    AssignableEntity:
+      type: object
+      properties:
+        assigned_to:
+          type:
+            - string
+            - "null"
+          format: uuid
+        assigned_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        assigned_by:
+          type:
+            - string
+            - "null"
+          format: uuid
+    AuditLogEntry:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        entity:
+          type: string
+        entity_id:
+          type: string
+          format: uuid
+        action:
+          type: string
+          enum:
+            - create
+            - update
+            - delete
+            - state_change
+        changed_by:
+          type: string
+          format: uuid
+        changed_at:
+          type: string
+          format: date-time
+        changes:
+          type: object
+        previous_values:
+          type: object
+        new_values:
+          type: object
+    Location:
+      allOf:
+        - $ref: "#/components/schemas/AuditableEntity"
+        - type: object
+          properties:
+            name:
+              type: string
+              description: Name of the location
+            address:
+              type: string
+              description: Physical street address
+            coordinates:
+              type: object
+              description: Geographic coordinates (latitude, longitude)
+            capacity:
+              type: integer
+              description: Maximum capacity of the location
+            type:
+              type: string
+              enum:
+                - shelter
+                - hospital
+                - fire_station
+                - police_station
+                - command_center
+              description: Type of location
+          required:
+            - name
+            - type
+  responses:
+    BadRequest:
+      description: Bad Request
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              message:
+                type: string
+    NotFound:
+      description: Not Found
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              message:
+                type: string
+    Conflict:
+      description: Conflict - Transition not allowed
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              message:
+                type: string
+              details:
+                type: object
+                properties:
+                  current_state:
+                    type: string
+                  attempted_transition:
+                    type: string
+                  allowed_transitions:
+                    type: array
+                    items:
+                      type: string
+    Forbidden:
+      description: Forbidden - Capability not available
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              message:
+                type: string
+              details:
+                type: object
+                properties:
+                  capability:
+                    type: string
+                  reason:
+                    type: string
+  parameters:
+    Page:
+      name: page
+      in: query
+      schema:
+        type: integer
+        default: 1
+    Limit:
+      name: limit
+      in: query
+      schema:
+        type: integer
+        default: 50
+    Sort:
+      name: sort
+      in: query
+      schema:
+        type: string

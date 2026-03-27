@@ -1,0 +1,47 @@
+# Common Choice Lists - Seed Data
+# These are pre-defined choice lists available out of the box
+
+choice_lists:
+  - name: priority
+    label: Priority
+    description: Standard priority levels for tasks and incidents
+    values:
+      - { value: low, label: Low, order: 1, active: true }
+      - { value: medium, label: Medium, order: 2, active: true }
+      - { value: high, label: High, order: 3, active: true }
+      - { value: critical, label: Critical, order: 4, active: true }
+    default_value: medium
+
+  - name: urgency
+    label: Urgency
+    description: How quickly something needs attention
+    values:
+      - { value: routine, label: Routine, order: 1, active: true }
+      - { value: urgent, label: Urgent, order: 2, active: true }
+      - { value: immediate, label: Immediate, order: 3, active: true }
+    default_value: routine
+
+  - name: impact
+    label: Impact
+    description: Scope of effect
+    values:
+      - { value: low, label: Low - Individual, order: 1, active: true }
+      - { value: medium, label: Medium - Team, order: 2, active: true }
+      - { value: high, label: High - Department, order: 3, active: true }
+      - { value: critical, label: Critical - Organization, order: 4, active: true }
+
+  - name: yes_no
+    label: Yes/No
+    description: Simple boolean choice
+    values:
+      - { value: "yes", label: "Yes", order: 1, active: true }
+      - { value: "no", label: "No", order: 2, active: true }
+
+  - name: approval_status
+    label: Approval Status
+    description: States for approval workflows
+    values:
+      - { value: pending, label: Pending, order: 1, active: true }
+      - { value: approved, label: Approved, order: 2, active: true }
+      - { value: rejected, label: Rejected, order: 3, active: true }
+      - { value: cancelled, label: Cancelled, order: 4, active: true }

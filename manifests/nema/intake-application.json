@@ -1,0 +1,182 @@
+{
+  "entity": "IntakeApplication",
+  "namespace": "nema",
+  "version": "1.0",
+  "description": "Tracks wizard progress and saved answers for survivor intake.",
+  "capabilities": [
+    "audit",
+    "lifecycle"
+  ],
+  "fields": [
+    {
+      "name": "disaster_event_id",
+      "type": "reference",
+      "references": "DisasterEvent",
+      "required": true
+    },
+    {
+      "name": "survivor_household_id",
+      "type": "reference",
+      "references": "SurvivorHousehold",
+      "required": false,
+      "description": "Created after basic info is collected"
+    },
+    {
+      "name": "application_number",
+      "type": "string",
+      "required": true,
+      "unique": true,
+      "auto_generated": true,
+      "pattern": "APP-{year}-{sequence}",
+      "description": "Auto-generated application number"
+    },
+    {
+      "name": "verification_code",
+      "type": "string",
+      "required": true,
+      "description": "6-digit code for resuming application (sent via SMS)"
+    },
+    {
+      "name": "phone_number",
+      "type": "string",
+      "required": true,
+      "description": "Phone number used to start/resume application"
+    },
+    {
+      "name": "current_section",
+      "type": "enum",
+      "required": true,
+      "values": [
+        "contact",
+        "household",
+        "members",
+        "income",
+        "damage",
+        "insurance",
+        "previous_assistance",
+        "review"
+      ],
+      "default": "contact"
+    },
+    {
+      "name": "current_step",
+      "type": "integer",
+      "required": true,
+      "default": 1,
+      "description": "Current step within the section"
+    },
+    {
+      "name": "completed_sections",
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "List of completed section names"
+    },
+    {
+      "name": "answers",
+      "type": "json",
+      "required": false,
+      "description": "All survey answers as JSON object"
+    },
+    {
+      "name": "started_at",
+      "type": "datetime",
+      "required": true,
+      "description": "When the application was started"
+    },
+    {
+      "name": "last_saved_at",
+      "type": "datetime",
+      "required": false,
+      "description": "Last auto-save timestamp"
+    },
+    {
+      "name": "submitted_at",
+      "type": "datetime",
+      "required": false,
+      "description": "When the application was submitted"
+    },
+    {
+      "name": "submission_ip",
+      "type": "string",
+      "required": false,
+      "description": "IP address at submission (for fraud prevention)"
+    },
+    {
+      "name": "device_type",
+      "type": "enum",
+      "required": false,
+      "values": ["mobile", "tablet", "desktop"],
+      "description": "Device used for application"
+    },
+    {
+      "name": "language_used",
+      "type": "enum",
+      "required": true,
+      "values": ["english", "spanish"],
+      "default": "english"
+    },
+    {
+      "name": "assisted_by",
+      "type": "string",
+      "required": false,
+      "description": "Case manager ID if application was assisted"
+    },
+    {
+      "name": "status",
+      "type": "enum",
+      "required": true,
+      "values": [
+        "in_progress",
+        "submitted",
+        "processing",
+        "completed",
+        "abandoned"
+      ],
+      "default": "in_progress"
+    }
+  ],
+  "relationships": [
+    {
+      "entity": "DisasterEvent",
+      "type": "many-to-one",
+      "foreignKey": "disaster_event_id"
+    },
+    {
+      "entity": "SurvivorHousehold",
+      "type": "many-to-one",
+      "foreignKey": "survivor_household_id"
+    }
+  ],
+  "lifecycle": {
+    "states": [
+      { "name": "in_progress", "description": "Survivor is completing the wizard" },
+      { "name": "submitted", "description": "Application submitted, awaiting processing" },
+      { "name": "processing", "description": "Eligibility being determined" },
+      { "name": "completed", "description": "All determinations complete" },
+      { "name": "abandoned", "description": "Application abandoned (no activity for 30 days)" }
+    ],
+    "transitions": [
+      { "from": "in_progress", "to": "submitted" },
+      { "from": "submitted", "to": "processing" },
+      { "from": "processing", "to": "completed" },
+      { "from": "in_progress", "to": "abandoned" }
+    ]
+  },
+  "security": {
+    "roles": [
+      {
+        "role": "survivor",
+        "permissions": ["read", "update"],
+        "condition": "own_application"
+      },
+      {
+        "role": "case_manager",
+        "permissions": ["read", "update", "create"]
+      },
+      {
+        "role": "admin",
+        "permissions": ["read", "update", "create", "delete"]
+      }
+    ]
+  }
+}

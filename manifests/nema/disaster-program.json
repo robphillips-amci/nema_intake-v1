@@ -1,0 +1,104 @@
+{
+  "entity": "DisasterProgram",
+  "namespace": "nema",
+  "version": "1.0",
+  "description": "Junction table linking programs to specific disasters with disaster-specific configuration.",
+  "capabilities": [
+    "audit"
+  ],
+  "fields": [
+    {
+      "name": "disaster_event_id",
+      "type": "reference",
+      "references": "DisasterEvent",
+      "required": true
+    },
+    {
+      "name": "program_id",
+      "type": "reference",
+      "references": "Program",
+      "required": true
+    },
+    {
+      "name": "is_active",
+      "type": "boolean",
+      "required": true,
+      "default": true,
+      "description": "Whether this program is active for this disaster"
+    },
+    {
+      "name": "custom_eligibility_rules",
+      "type": "json",
+      "required": false,
+      "description": "Disaster-specific rule overrides (e.g., different income limits)"
+    },
+    {
+      "name": "funding_available",
+      "type": "decimal",
+      "required": false,
+      "description": "Budget allocated for this program in this disaster"
+    },
+    {
+      "name": "funding_used",
+      "type": "decimal",
+      "required": false,
+      "default": 0
+    },
+    {
+      "name": "max_applications",
+      "type": "integer",
+      "required": false,
+      "description": "Cap on number of applications (null = unlimited)"
+    },
+    {
+      "name": "current_applications",
+      "type": "integer",
+      "required": false,
+      "default": 0
+    },
+    {
+      "name": "priority_order",
+      "type": "integer",
+      "required": true,
+      "default": 100,
+      "description": "Display order in Recovery Roadmap for this disaster"
+    },
+    {
+      "name": "custom_instructions",
+      "type": "text",
+      "required": false,
+      "description": "Disaster-specific application instructions"
+    },
+    {
+      "name": "application_deadline",
+      "type": "date",
+      "required": false,
+      "description": "Deadline for this program in this disaster"
+    }
+  ],
+  "relationships": [
+    {
+      "entity": "DisasterEvent",
+      "type": "many-to-one",
+      "foreignKey": "disaster_event_id"
+    },
+    {
+      "entity": "Program",
+      "type": "many-to-one",
+      "foreignKey": "program_id"
+    }
+  ],
+  "uniqueConstraints": [
+    {
+      "fields": ["disaster_event_id", "program_id"],
+      "description": "Each program can only be linked once per disaster"
+    }
+  ],
+  "security": {
+    "roles": [
+      { "role": "survivor", "permissions": ["read"] },
+      { "role": "case_manager", "permissions": ["read"] },
+      { "role": "admin", "permissions": ["read", "update", "create", "delete"] }
+    ]
+  }
+}

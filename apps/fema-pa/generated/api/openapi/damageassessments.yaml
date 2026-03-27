@@ -1,0 +1,531 @@
+openapi: 3.1.0
+info:
+  title: DamageAssessment API
+  version: 1.0.0
+  description: Generated API for DamageAssessment entity
+servers:
+  - url: https://api.example.com/api/v1
+paths:
+  /damageassessments:
+    get:
+      summary: List damageassessments
+      operationId: listDamageAssessments
+      tags:
+        - DamageAssessment
+      parameters:
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/Sort"
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/DamageAssessment"
+                  meta:
+                    type: object
+                    properties:
+                      page:
+                        type: integer
+                      limit:
+                        type: integer
+                      total:
+                        type: integer
+    post:
+      summary: Create DamageAssessment
+      operationId: createDamageAssessment
+      tags:
+        - DamageAssessment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DamageAssessment"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DamageAssessment"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+  /damageassessments/{id}:
+    get:
+      summary: Get DamageAssessment
+      operationId: getDamageAssessment
+      tags:
+        - DamageAssessment
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DamageAssessment"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    patch:
+      summary: Update DamageAssessment
+      operationId: updateDamageAssessment
+      tags:
+        - DamageAssessment
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DamageAssessment"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DamageAssessment"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      summary: Delete DamageAssessment
+      operationId: deleteDamageAssessment
+      tags:
+        - DamageAssessment
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /damageassessments/{id}/transitions/start:
+    post:
+      summary: Transition DamageAssessment to in_progress
+      operationId: startDamageAssessment
+      tags:
+        - DamageAssessment
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Transition successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DamageAssessment"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /damageassessments/{id}/transitions/completed:
+    post:
+      summary: Transition DamageAssessment to completed
+      operationId: completedDamageAssessment
+      tags:
+        - DamageAssessment
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Transition successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DamageAssessment"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /damageassessments/{id}/transitions/converted_to_pw:
+    post:
+      summary: Transition DamageAssessment to converted_to_pw
+      operationId: converted_to_pwDamageAssessment
+      tags:
+        - DamageAssessment
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Transition successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DamageAssessment"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /damageassessments/{id}/audit:
+    get:
+      summary: Get DamageAssessment audit trail
+      operationId: getDamageAssessmentAudit
+      tags:
+        - DamageAssessment
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Audit trail
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AuditLogEntry"
+  /damageassessments/{id}/assign:
+    post:
+      summary: Assign DamageAssessment
+      operationId: manageDamageAssessmentAssignment
+      tags:
+        - DamageAssessment
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                assigned_to:
+                  type: string
+                  format: uuid
+                notes:
+                  type: string
+              required:
+                - assigned_to
+      responses:
+        "200":
+          description: Assigned
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DamageAssessment"
+  /damageassessments/{id}/assignment-history:
+    get:
+      summary: Get DamageAssessment assignment history
+      operationId: getDamageAssessmentAssignmentHistory
+      tags:
+        - DamageAssessment
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Assignment history
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    assigned_to:
+                      type: string
+                      format: uuid
+                    assigned_at:
+                      type: string
+                      format: date-time
+                    assigned_by:
+                      type: string
+                      format: uuid
+components:
+  schemas:
+    BaseEntity:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        deleted_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        version:
+          type: integer
+      required:
+        - id
+        - created_at
+        - updated_at
+        - version
+    AuditableEntity:
+      allOf:
+        - $ref: "#/components/schemas/BaseEntity"
+        - type: object
+          properties:
+            created_by:
+              type: string
+              format: uuid
+            updated_by:
+              type: string
+              format: uuid
+          required:
+            - created_by
+            - updated_by
+    AssignableEntity:
+      type: object
+      properties:
+        assigned_to:
+          type:
+            - string
+            - "null"
+          format: uuid
+        assigned_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        assigned_by:
+          type:
+            - string
+            - "null"
+          format: uuid
+    AuditLogEntry:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        entity:
+          type: string
+        entity_id:
+          type: string
+          format: uuid
+        action:
+          type: string
+          enum:
+            - create
+            - update
+            - delete
+            - state_change
+        changed_by:
+          type: string
+          format: uuid
+        changed_at:
+          type: string
+          format: date-time
+        changes:
+          type: object
+        previous_values:
+          type: object
+        new_values:
+          type: object
+    DamageAssessment:
+      allOf:
+        - $ref: "#/components/schemas/AuditableEntity"
+        - type: object
+          properties:
+            assessment_id:
+              type: string
+              description: Unique assessment identifier
+            facility_id:
+              type: string
+              format: uuid
+              description: Facility being assessed (inherits flood zone, historic status,
+                insurance)
+            disaster_number:
+              type: string
+              description: FEMA disaster declaration number
+            assessment_date:
+              type: string
+              format: date
+              description: Date assessment was conducted
+            assessor_name:
+              type: string
+              description: Name of person conducting assessment
+            damage_category:
+              type: string
+              enum:
+                - none
+                - minor
+                - major
+                - destroyed
+              description: Overall damage severity
+            estimated_damage_cost:
+              type: string
+              description: Preliminary damage cost estimate
+            damage_description:
+              type: string
+              description: Detailed damage description
+            damage_photos:
+              type: array
+              items:
+                type: string
+              description: Photos documenting damage
+            gps_coordinates:
+              type: string
+              description: GPS coordinates where damage occurred
+            in_designated_area:
+              type: boolean
+              description: Whether GPS coordinates fall within FEMA-designated disaster area
+            preliminary_eligibility:
+              type: string
+              enum:
+                - eligible
+                - questionable
+                - ineligible
+                - needs_ehp_review
+              description: Preliminary eligibility determination
+            recommended_category:
+              type: string
+              enum:
+                - a
+                - b
+                - c
+                - d
+                - e
+                - f
+                - g
+              description: Recommended FEMA work category
+          required:
+            - assessment_id
+            - facility_id
+            - disaster_number
+            - assessment_date
+            - assessor_name
+            - damage_category
+            - damage_description
+  responses:
+    BadRequest:
+      description: Bad Request
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              message:
+                type: string
+    NotFound:
+      description: Not Found
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              message:
+                type: string
+    Conflict:
+      description: Conflict - Transition not allowed
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              message:
+                type: string
+              details:
+                type: object
+                properties:
+                  current_state:
+                    type: string
+                  attempted_transition:
+                    type: string
+                  allowed_transitions:
+                    type: array
+                    items:
+                      type: string
+    Forbidden:
+      description: Forbidden - Capability not available
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              message:
+                type: string
+              details:
+                type: object
+                properties:
+                  capability:
+                    type: string
+                  reason:
+                    type: string
+  parameters:
+    Page:
+      name: page
+      in: query
+      schema:
+        type: integer
+        default: 1
+    Limit:
+      name: limit
+      in: query
+      schema:
+        type: integer
+        default: 50
+    Sort:
+      name: sort
+      in: query
+      schema:
+        type: string

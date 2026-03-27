@@ -1,0 +1,129 @@
+{
+  "entity": "EligibilityRule",
+  "namespace": "nema",
+  "version": "1.0",
+  "description": "Rules that determine eligibility for disaster assistance programs.",
+  "capabilities": [
+    "audit"
+  ],
+  "fields": [
+    {
+      "name": "program_id",
+      "type": "reference",
+      "references": "Program",
+      "required": true
+    },
+    {
+      "name": "rule_code",
+      "type": "string",
+      "required": true,
+      "description": "Unique code within program (e.g., FEMA-COUNTY, FEMA-CITIZENSHIP)"
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "required": true,
+      "description": "Human-readable rule name"
+    },
+    {
+      "name": "description",
+      "type": "text",
+      "required": false
+    },
+    {
+      "name": "applies_to",
+      "type": "enum",
+      "required": true,
+      "values": ["household", "individual", "disaster"],
+      "description": "What entity this rule evaluates"
+    },
+    {
+      "name": "field_path",
+      "type": "string",
+      "required": true,
+      "description": "Dot-notation path to field (e.g., household.damaged_address_county)"
+    },
+    {
+      "name": "operator",
+      "type": "string",
+      "required": true,
+      "description": "Comparison operator (equals, in, greater_than, fpl_percent_lte, in_declared_county, damage_level_gte, etc.)"
+    },
+    {
+      "name": "value",
+      "type": "string",
+      "required": false,
+      "description": "Single comparison value"
+    },
+    {
+      "name": "value_min",
+      "type": "string",
+      "required": false,
+      "description": "Minimum value for range operators"
+    },
+    {
+      "name": "value_max",
+      "type": "string",
+      "required": false,
+      "description": "Maximum value for range operators"
+    },
+    {
+      "name": "values",
+      "type": "array",
+      "items": { "type": "string" },
+      "required": false,
+      "description": "Array of values for 'in' operator"
+    },
+    {
+      "name": "rule_logic",
+      "type": "string",
+      "required": true,
+      "description": "must_pass, should_pass, bonus, or or_group_*"
+    },
+    {
+      "name": "priority_order",
+      "type": "integer",
+      "required": true,
+      "default": 100,
+      "description": "Order of evaluation (lower = earlier)"
+    },
+    {
+      "name": "failure_message",
+      "type": "string",
+      "required": true,
+      "description": "Message shown when rule fails"
+    },
+    {
+      "name": "success_message",
+      "type": "string",
+      "required": true,
+      "description": "Message shown when rule passes"
+    },
+    {
+      "name": "is_active",
+      "type": "boolean",
+      "required": true,
+      "default": true
+    }
+  ],
+  "relationships": [
+    {
+      "entity": "Program",
+      "type": "many-to-one",
+      "foreignKey": "program_id"
+    }
+  ],
+  "uniqueConstraints": [
+    {
+      "fields": ["program_id", "rule_code"],
+      "description": "Rule code must be unique within a program"
+    }
+  ],
+  "security": {
+    "roles": [
+      { "role": "survivor", "permissions": [] },
+      { "role": "case_manager", "permissions": ["read"] },
+      { "role": "admin", "permissions": ["read", "update", "create", "delete"] }
+    ]
+  }
+}

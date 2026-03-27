@@ -1,0 +1,553 @@
+openapi: 3.1.0
+info:
+  title: Enrollment API
+  version: 1.0.0
+  description: Generated API for Enrollment entity
+servers:
+  - url: https://api.example.com/api/v1
+paths:
+  /enrollments:
+    get:
+      summary: List enrollments
+      operationId: listEnrollments
+      tags:
+        - Enrollment
+      parameters:
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/Sort"
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Enrollment"
+                  meta:
+                    type: object
+                    properties:
+                      page:
+                        type: integer
+                      limit:
+                        type: integer
+                      total:
+                        type: integer
+    post:
+      summary: Create Enrollment
+      operationId: createEnrollment
+      tags:
+        - Enrollment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Enrollment"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Enrollment"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+  /enrollments/{id}:
+    get:
+      summary: Get Enrollment
+      operationId: getEnrollment
+      tags:
+        - Enrollment
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Enrollment"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    patch:
+      summary: Update Enrollment
+      operationId: updateEnrollment
+      tags:
+        - Enrollment
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Enrollment"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Enrollment"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      summary: Delete Enrollment
+      operationId: deleteEnrollment
+      tags:
+        - Enrollment
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /enrollments/{id}/transitions/enrolled:
+    post:
+      summary: Transition Enrollment to enrolled
+      operationId: enrolledEnrollment
+      tags:
+        - Enrollment
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Transition successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Enrollment"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /enrollments/{id}/transitions/active:
+    post:
+      summary: Transition Enrollment to active
+      operationId: activeEnrollment
+      tags:
+        - Enrollment
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Transition successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Enrollment"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /enrollments/{id}/transitions/inactive:
+    post:
+      summary: Transition Enrollment to inactive
+      operationId: inactiveEnrollment
+      tags:
+        - Enrollment
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Transition successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Enrollment"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /enrollments/{id}/transitions/completed:
+    post:
+      summary: Transition Enrollment to completed
+      operationId: completedEnrollment
+      tags:
+        - Enrollment
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Transition successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Enrollment"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /enrollments/{id}/transitions/withdrawn:
+    post:
+      summary: Transition Enrollment to withdrawn
+      operationId: withdrawnEnrollment
+      tags:
+        - Enrollment
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Transition successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Enrollment"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /enrollments/{id}/transitions/terminated:
+    post:
+      summary: Transition Enrollment to terminated
+      operationId: terminatedEnrollment
+      tags:
+        - Enrollment
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Transition successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Enrollment"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+components:
+  schemas:
+    BaseEntity:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        deleted_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        version:
+          type: integer
+      required:
+        - id
+        - created_at
+        - updated_at
+        - version
+    AuditableEntity:
+      allOf:
+        - $ref: "#/components/schemas/BaseEntity"
+        - type: object
+          properties:
+            created_by:
+              type: string
+              format: uuid
+            updated_by:
+              type: string
+              format: uuid
+          required:
+            - created_by
+            - updated_by
+    AssignableEntity:
+      type: object
+      properties:
+        assigned_to:
+          type:
+            - string
+            - "null"
+          format: uuid
+        assigned_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        assigned_by:
+          type:
+            - string
+            - "null"
+          format: uuid
+    AuditLogEntry:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        entity:
+          type: string
+        entity_id:
+          type: string
+          format: uuid
+        action:
+          type: string
+          enum:
+            - create
+            - update
+            - delete
+            - state_change
+        changed_by:
+          type: string
+          format: uuid
+        changed_at:
+          type: string
+          format: date-time
+        changes:
+          type: object
+        previous_values:
+          type: object
+        new_values:
+          type: object
+    Enrollment:
+      allOf:
+        - $ref: "#/components/schemas/BaseEntity"
+        - type: object
+          properties:
+            enrollment_number:
+              type: string
+            program_type:
+              type: string
+              enum:
+                - head_start
+                - early_head_start
+                - nc_pre_k
+                - daycare
+                - csbg_case_management
+                - energy_assistance
+                - weatherization
+                - senior_meals_home_delivered
+                - senior_meals_congregate
+                - adult_day_care
+                - affordable_housing
+                - volunteer_foster_grandparent
+                - volunteer_scsep
+            program_year:
+              type: string
+              description: e.g., '2025-2026' for school-year programs
+            funding_source:
+              type: string
+              enum:
+                - federal_head_start
+                - nc_pre_k
+                - csbg
+                - liheap
+                - weatherization_doe
+                - weatherization_liheap
+                - older_americans_act
+                - cdbg
+                - senior_corps_fgp
+                - scsep
+                - private_pay
+              description: Which grant/funding pays for this enrollment
+            start_date:
+              type: string
+              format: date
+              description: When enrollment began
+            end_date:
+              type: string
+              format: date
+              description: When enrollment ended (if applicable)
+            planned_end_date:
+              type: string
+              format: date
+              description: Expected end date (e.g., end of program year)
+            status:
+              type: string
+              enum:
+                - waitlisted
+                - enrolled
+                - active
+                - inactive
+                - completed
+                - withdrawn
+                - terminated
+            waitlist_date:
+              type: string
+              format: date
+              description: When placed on waitlist
+            waitlist_rank:
+              type: integer
+              description: Position on waitlist based on priority score
+            enrollment_reason:
+              type: string
+              description: Why enrolling (e.g., child development, parent employment, senior
+                isolation)
+            exit_reason:
+              type: string
+              enum:
+                - program_completed
+                - moved_out_of_area
+                - family_request
+                - enrolled_in_school
+                - over_income
+                - attendance_issues
+                - behavior_issues
+                - deceased
+                - other
+              description: Reason for leaving program
+            exit_reason_detail:
+              type: string
+            milestones:
+              type: array
+              items:
+                type: string
+              description: Program-specific milestones (screening completed, home visit done,
+                etc.)
+            recertification_due_date:
+              type: string
+              format: date
+              description: When annual recertification is required
+            recertification_status:
+              type: string
+              enum:
+                - current
+                - due_soon
+                - overdue
+                - in_progress
+          required:
+            - enrollment_number
+            - program_type
+            - program_year
+            - funding_source
+            - start_date
+            - status
+  responses:
+    BadRequest:
+      description: Bad Request
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              message:
+                type: string
+    NotFound:
+      description: Not Found
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              message:
+                type: string
+    Conflict:
+      description: Conflict - Transition not allowed
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              message:
+                type: string
+              details:
+                type: object
+                properties:
+                  current_state:
+                    type: string
+                  attempted_transition:
+                    type: string
+                  allowed_transitions:
+                    type: array
+                    items:
+                      type: string
+    Forbidden:
+      description: Forbidden - Capability not available
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              message:
+                type: string
+              details:
+                type: object
+                properties:
+                  capability:
+                    type: string
+                  reason:
+                    type: string
+  parameters:
+    Page:
+      name: page
+      in: query
+      schema:
+        type: integer
+        default: 1
+    Limit:
+      name: limit
+      in: query
+      schema:
+        type: integer
+        default: 50
+    Sort:
+      name: sort
+      in: query
+      schema:
+        type: string

@@ -1,0 +1,64 @@
+{
+  "entity": "Incident",
+  "namespace": "emergency",
+  "version": "1.0.0",
+  "description": "Track emergency incidents from initial report to resolution",
+  "fields": [
+    {
+      "name": "title",
+      "type": "string",
+      "description": "Brief incident summary",
+      "required": true
+    },
+    {
+      "name": "description",
+      "type": "text",
+      "description": "Detailed incident description"
+    },
+    {
+      "name": "severity",
+      "type": "enum",
+      "values": ["low", "medium", "critical"],
+      "description": "Incident severity level",
+      "required": true
+    },
+    {
+      "name": "location",
+      "type": "string",
+      "description": "Incident location"
+    }
+  ],
+  "capabilities": [
+    {
+      "capability": "audit",
+      "binding": "always"
+    },
+    {
+      "capability": "assignment",
+      "binding": "always"
+    },
+    {
+      "capability": "escalation",
+      "binding": "conditional",
+      "when": {
+        "field": "severity",
+        "operator": "==",
+        "value": "critical"
+      }
+    },
+    {
+      "capability": "sla",
+      "binding": "always"
+    }
+  ],
+  "lifecycle": {
+    "states": ["new", "assigned", "in_progress", "resolved", "closed"],
+    "initial": "new",
+    "transitions": [
+      { "from": "new", "to": "assigned", "requires": ["assigned_to"] },
+      { "from": "assigned", "to": "in_progress" },
+      { "from": "in_progress", "to": "resolved" },
+      { "from": "resolved", "to": "closed" }
+    ]
+  }
+}

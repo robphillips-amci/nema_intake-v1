@@ -1,0 +1,53 @@
+
+-- Drop table if exists (for development/testing - allows clean regeneration)
+DROP TABLE IF EXISTS weatherizationprojects CASCADE;
+
+CREATE TABLE weatherizationprojects (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+project_number VARCHAR(255) NOT NULL,
+property_address VARCHAR(255) NOT NULL,
+property_type VARCHAR(50) CHECK (property_type IN ('single_family', 'manufactured_home', 'multi_family', 'apartment')) NOT NULL,
+homeowner_name VARCHAR(255) NOT NULL,
+ownership_verified BOOLEAN NOT NULL,
+year_built INTEGER,
+square_footage INTEGER,
+heating_fuel VARCHAR(50) CHECK (heating_fuel IN ('natural_gas', 'electricity', 'propane', 'fuel_oil', 'wood', 'other')),
+application_date DATE NOT NULL,
+audit_scheduled_date DATE,
+audit_completed_date DATE,
+auditor_name VARCHAR(255),
+blower_door_pre_cfm TEXT,
+blower_door_post_cfm TEXT,
+estimated_energy_savings_kwh TEXT,
+estimated_energy_savings_therms TEXT,
+estimated_cost_savings_annual TEXT,
+measures TEXT[],
+total_estimated_cost TEXT,
+total_actual_cost TEXT,
+safety_issues TEXT[],
+contractor_id VARCHAR(255),
+contractor_name VARCHAR(255),
+work_order_issued_date DATE,
+work_start_date DATE,
+work_completion_date DATE,
+homeowner_signed_completion BOOLEAN,
+qc_inspector_name VARCHAR(255),
+qc_inspection_date DATE,
+qc_passed BOOLEAN,
+qc_issues TEXT,
+qc_issues_resolved BOOLEAN,
+payment_status VARCHAR(50) CHECK (payment_status IN ('not_started', 'invoice_received', 'invoice_approved', 'payment_pending', 'paid')),
+invoice_amount TEXT,
+invoice_date DATE,
+payment_date DATE,
+funding_source VARCHAR(50) CHECK (funding_source IN ('weatherization_doe', 'weatherization_liheap', 'weatherization_combo')) NOT NULL,
+status VARCHAR(50) CHECK (status IN ('applied', 'audit_scheduled', 'audited', 'approved', 'contractor_assigned', 'work_in_progress', 'work_completed', 'qc_inspection_scheduled', 'qc_passed', 'qc_failed', 'payment_approved', 'closed', 'cancelled')) NOT NULL,
+cancellation_reason TEXT,
+  state VARCHAR(50) NOT NULL DEFAULT 'undefined' CHECK (state IN ('applied', 'audit_scheduled', 'audited', 'approved', 'contractor_assigned', 'work_in_progress', 'work_completed', 'qc_inspection_scheduled', 'qc_passed', 'qc_failed', 'payment_approved', 'closed', 'cancelled')),
+  created_at TIMESTAMP NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMP NOT NULL DEFAULT NOW(),
+  deleted_at TIMESTAMP,
+  version INTEGER NOT NULL DEFAULT 1
+);
+
+CREATE INDEX IF NOT EXISTS idx_weatherizationprojects_deleted ON weatherizationprojects(deleted_at) WHERE deleted_at IS NULL;

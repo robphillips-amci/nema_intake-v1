@@ -1,0 +1,642 @@
+{
+  "entity": "WeatherizationProject",
+  "namespace": "brca",
+  "version": "1.0",
+  "description": "Complete lifecycle of home weatherization project from application through completion. Tracks energy audit, scope of work, contractor assignment, inspections, and payment. DOE-compliant tracking.",
+  "capabilities": [
+    "audit",
+    "lifecycle",
+    "assignment",
+    "approval",
+    "sla"
+  ],
+  "fields": [
+    {
+      "name": "project_number",
+      "type": "string",
+      "required": true,
+      "unique": true,
+      "auto_generated": true,
+      "pattern": "WX-{year}-{sequence}"
+    },
+    {
+      "name": "property_address",
+      "type": "string",
+      "required": true,
+      "encrypted": true,
+      "description": "Address of home being weatherized (PII - encrypted)"
+    },
+    {
+      "name": "property_type",
+      "type": "enum",
+      "required": true,
+      "values": ["single_family", "manufactured_home", "multi_family", "apartment"]
+    },
+    {
+      "name": "homeowner_name",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "ownership_verified",
+      "type": "boolean",
+      "required": true,
+      "default": false,
+      "description": "Verified that applicant owns and lives in home"
+    },
+    {
+      "name": "year_built",
+      "type": "integer",
+      "required": false
+    },
+    {
+      "name": "square_footage",
+      "type": "integer",
+      "required": false
+    },
+    {
+      "name": "heating_fuel",
+      "type": "enum",
+      "required": false,
+      "values": ["natural_gas", "electricity", "propane", "fuel_oil", "wood", "other"]
+    },
+    {
+      "name": "application_date",
+      "type": "date",
+      "required": true
+    },
+    {
+      "name": "audit_scheduled_date",
+      "type": "date",
+      "required": false
+    },
+    {
+      "name": "audit_completed_date",
+      "type": "date",
+      "required": false
+    },
+    {
+      "name": "auditor_name",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "blower_door_pre_cfm",
+      "type": "decimal",
+      "required": false,
+      "description": "Air leakage before work (CFM50)"
+    },
+    {
+      "name": "blower_door_post_cfm",
+      "type": "decimal",
+      "required": false,
+      "description": "Air leakage after work (CFM50)"
+    },
+    {
+      "name": "estimated_energy_savings_kwh",
+      "type": "decimal",
+      "required": false
+    },
+    {
+      "name": "estimated_energy_savings_therms",
+      "type": "decimal",
+      "required": false
+    },
+    {
+      "name": "estimated_cost_savings_annual",
+      "type": "decimal",
+      "required": false
+    },
+    {
+      "name": "measures",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "measure_code": {
+            "type": "string",
+            "description": "DOE measure code (e.g., ATO-003, INF-006, HVC-015)"
+          },
+          "measure_name": {
+            "type": "string",
+            "description": "e.g., Attic Insulation, Air Sealing, Furnace Replacement"
+          },
+          "quantity": {
+            "type": "decimal"
+          },
+          "unit": {
+            "type": "string",
+            "description": "sq ft, linear ft, each, etc."
+          },
+          "estimated_cost": {
+            "type": "decimal"
+          },
+          "actual_cost": {
+            "type": "decimal"
+          },
+          "installed": {
+            "type": "boolean"
+          },
+          "installation_date": {
+            "type": "date"
+          }
+        }
+      },
+      "description": "Specific weatherization improvements with DOE codes"
+    },
+    {
+      "name": "total_estimated_cost",
+      "type": "decimal",
+      "required": false,
+      "computed": "SUM(measures.estimated_cost)"
+    },
+    {
+      "name": "total_actual_cost",
+      "type": "decimal",
+      "required": false,
+      "computed": "SUM(measures.actual_cost)"
+    },
+    {
+      "name": "safety_issues",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "issue_type": {
+            "type": "enum",
+            "values": ["carbon_monoxide_risk", "mold", "structural_damage", "electrical_hazard", "asbestos", "lead_paint", "other"]
+          },
+          "description": {
+            "type": "text"
+          },
+          "severity": {
+            "type": "enum",
+            "values": ["low", "medium", "high", "critical"]
+          },
+          "resolved": {
+            "type": "boolean"
+          },
+          "resolution_date": {
+            "type": "date"
+          },
+          "resolution_notes": {
+            "type": "text"
+          }
+        }
+      },
+      "description": "Safety issues found during audit"
+    },
+    {
+      "name": "contractor_id",
+      "type": "string",
+      "required": false,
+      "description": "Reference to approved contractor"
+    },
+    {
+      "name": "contractor_name",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "work_order_issued_date",
+      "type": "date",
+      "required": false
+    },
+    {
+      "name": "work_start_date",
+      "type": "date",
+      "required": false
+    },
+    {
+      "name": "work_completion_date",
+      "type": "date",
+      "required": false
+    },
+    {
+      "name": "homeowner_signed_completion",
+      "type": "boolean",
+      "required": false,
+      "default": false
+    },
+    {
+      "name": "qc_inspector_name",
+      "type": "string",
+      "required": false,
+      "description": "Quality control inspector (must be different from auditor)"
+    },
+    {
+      "name": "qc_inspection_date",
+      "type": "date",
+      "required": false
+    },
+    {
+      "name": "qc_passed",
+      "type": "boolean",
+      "required": false
+    },
+    {
+      "name": "qc_issues",
+      "type": "text",
+      "required": false,
+      "description": "Issues found during QC inspection"
+    },
+    {
+      "name": "qc_issues_resolved",
+      "type": "boolean",
+      "required": false,
+      "default": false
+    },
+    {
+      "name": "payment_status",
+      "type": "enum",
+      "values": ["not_started", "invoice_received", "invoice_approved", "payment_pending", "paid"],
+      "default": "not_started"
+    },
+    {
+      "name": "invoice_amount",
+      "type": "decimal",
+      "required": false
+    },
+    {
+      "name": "invoice_date",
+      "type": "date",
+      "required": false
+    },
+    {
+      "name": "payment_date",
+      "type": "date",
+      "required": false
+    },
+    {
+      "name": "funding_source",
+      "type": "enum",
+      "required": true,
+      "values": ["weatherization_doe", "weatherization_liheap", "weatherization_combo"],
+      "description": "DOE vs LIHEAP funding"
+    },
+    {
+      "name": "status",
+      "type": "enum",
+      "required": true,
+      "values": [
+        "applied",
+        "audit_scheduled",
+        "audited",
+        "approved",
+        "contractor_assigned",
+        "work_in_progress",
+        "work_completed",
+        "qc_inspection_scheduled",
+        "qc_passed",
+        "qc_failed",
+        "payment_approved",
+        "closed",
+        "cancelled"
+      ],
+      "default": "applied"
+    },
+    {
+      "name": "cancellation_reason",
+      "type": "text",
+      "required": false
+    }
+  ],
+  "relationships": [
+    {
+      "entity": "Household",
+      "type": "many-to-one",
+      "foreignKey": "household_id",
+      "required": true,
+      "description": "Household/homeowner"
+    },
+    {
+      "entity": "Document",
+      "type": "one-to-many",
+      "foreignKey": "weatherization_project_id",
+      "description": "Audit reports, work orders, invoices, before/after photos"
+    },
+    {
+      "entity": "Task",
+      "type": "one-to-many",
+      "foreignKey": "weatherization_project_id",
+      "description": "Workflow tasks"
+    }
+  ],
+  "lifecycle": {
+    "states": [
+      {
+        "name": "applied",
+        "description": "Application received, eligibility being verified"
+      },
+      {
+        "name": "audit_scheduled",
+        "description": "Energy audit appointment scheduled"
+      },
+      {
+        "name": "audited",
+        "description": "Audit completed, scope of work being prepared"
+      },
+      {
+        "name": "approved",
+        "description": "Scope of work approved, ready for contractor assignment"
+      },
+      {
+        "name": "contractor_assigned",
+        "description": "Contractor assigned, work order issued"
+      },
+      {
+        "name": "work_in_progress",
+        "description": "Contractor performing weatherization work"
+      },
+      {
+        "name": "work_completed",
+        "description": "Contractor finished, awaiting QC inspection"
+      },
+      {
+        "name": "qc_inspection_scheduled",
+        "description": "Quality control inspection scheduled"
+      },
+      {
+        "name": "qc_passed",
+        "description": "QC passed, ready for payment"
+      },
+      {
+        "name": "qc_failed",
+        "description": "QC found issues, contractor must correct"
+      },
+      {
+        "name": "payment_approved",
+        "description": "Invoice approved, payment processing"
+      },
+      {
+        "name": "closed",
+        "description": "Project complete, all reporting done"
+      },
+      {
+        "name": "cancelled",
+        "description": "Project cancelled (homeowner withdrew, safety issues, etc.)"
+      }
+    ],
+    "transitions": [
+      {
+        "from": "applied",
+        "to": "audit_scheduled",
+        "condition": "Eligibility verified, audit appointment set"
+      },
+      {
+        "from": "audit_scheduled",
+        "to": "audited",
+        "condition": "audit_completed_date IS NOT NULL AND measures.length > 0"
+      },
+      {
+        "from": "audited",
+        "to": "approved",
+        "condition": "Scope of work approved AND total_estimated_cost <= $10000 OR supervisor_approved",
+        "action": "Create work order document"
+      },
+      {
+        "from": "approved",
+        "to": "contractor_assigned",
+        "condition": "contractor_id IS NOT NULL",
+        "action": "Send work order to contractor"
+      },
+      {
+        "from": "contractor_assigned",
+        "to": "work_in_progress",
+        "condition": "work_start_date IS NOT NULL"
+      },
+      {
+        "from": "work_in_progress",
+        "to": "work_completed",
+        "condition": "work_completion_date IS NOT NULL AND homeowner_signed_completion = true"
+      },
+      {
+        "from": "work_completed",
+        "to": "qc_inspection_scheduled",
+        "condition": "QC inspector assigned, appointment set"
+      },
+      {
+        "from": "qc_inspection_scheduled",
+        "to": "qc_passed",
+        "condition": "qc_passed = true AND blower_door_post_cfm IS NOT NULL"
+      },
+      {
+        "from": "qc_inspection_scheduled",
+        "to": "qc_failed",
+        "condition": "qc_passed = false",
+        "action": "Notify contractor of corrections needed"
+      },
+      {
+        "from": "qc_failed",
+        "to": "work_in_progress",
+        "condition": "Contractor will correct issues"
+      },
+      {
+        "from": "qc_passed",
+        "to": "payment_approved",
+        "condition": "invoice_received AND invoice <= total_estimated_cost * 1.1 OR supervisor_approved",
+        "action": "Process payment to contractor"
+      },
+      {
+        "from": "payment_approved",
+        "to": "closed",
+        "condition": "payment_date IS NOT NULL",
+        "action": "Generate completion report for DOE/state"
+      }
+    ]
+  },
+  "approval": {
+    "required_for": [
+      {
+        "transition": "audited -> approved",
+        "condition": "total_estimated_cost > 10000",
+        "approvers": ["supervisor", "program_director"]
+      },
+      {
+        "transition": "qc_passed -> payment_approved",
+        "condition": "invoice_amount > total_estimated_cost * 1.1",
+        "approvers": ["supervisor", "finance_director"],
+        "reason": "Invoice exceeds estimate by more than 10%"
+      }
+    ]
+  },
+  "sla": {
+    "metrics": [
+      {
+        "name": "audit_completion",
+        "target": "30 days",
+        "measure_from": "applied",
+        "measure_to": "audited",
+        "alert_at": "25 days"
+      },
+      {
+        "name": "total_project_time",
+        "target": "120 days",
+        "measure_from": "applied",
+        "measure_to": "closed",
+        "alert_at": "100 days"
+      }
+    ]
+  },
+  "assignment": {
+    "assignable_to": ["weatherization_coordinator", "weatherization_specialist"],
+    "auto_assign_rules": [
+      {
+        "condition": "New project created",
+        "assign_to": "role:weatherization_coordinator",
+        "method": "round_robin"
+      }
+    ]
+  },
+  "security": {
+    "roles": [
+      {
+        "role": "weatherization_coordinator",
+        "permissions": ["read", "update", "create"]
+      },
+      {
+        "role": "weatherization_specialist",
+        "permissions": ["read", "update"],
+        "filter": "assigned_to = current_user"
+      },
+      {
+        "role": "contractor",
+        "permissions": ["read"],
+        "filter": "contractor_id = current_user.contractor_id AND status IN ('contractor_assigned', 'work_in_progress')",
+        "field_restrictions": ["Cannot see costs/financials"]
+      },
+      {
+        "role": "supervisor",
+        "permissions": ["read", "update", "delete"]
+      }
+    ]
+  },
+  "validation": {
+    "rules": [
+      {
+        "name": "qc_inspector_different_from_auditor",
+        "type": "conditional",
+        "condition": "qc_inspector_name != auditor_name",
+        "message": "QC inspector must be different from original auditor (DOE requirement)"
+      },
+      {
+        "name": "total_cost_within_limits",
+        "type": "range",
+        "field": "total_estimated_cost",
+        "max": 15000,
+        "message": "DOE cost limit is $15,000 per home"
+      },
+      {
+        "name": "valid_doe_measure_codes",
+        "type": "reference",
+        "field": "measures.measure_code",
+        "table": "doe_approved_measures",
+        "message": "All measures must use valid DOE measure codes"
+      },
+      {
+        "name": "work_completion_after_start",
+        "type": "conditional",
+        "condition": "IF work_completion_date IS NOT NULL AND work_start_date IS NOT NULL THEN work_completion_date >= work_start_date",
+        "message": "Work completion date must be on or after work start date"
+      },
+      {
+        "name": "qc_inspection_after_completion",
+        "type": "conditional",
+        "condition": "IF qc_inspection_date IS NOT NULL AND work_completion_date IS NOT NULL THEN qc_inspection_date >= work_completion_date",
+        "message": "QC inspection must occur on or after work completion"
+      },
+      {
+        "name": "audit_before_work_starts",
+        "type": "conditional",
+        "condition": "IF work_start_date IS NOT NULL AND audit_completed_date IS NOT NULL THEN audit_completed_date <= work_start_date",
+        "message": "Audit must be completed before work begins"
+      },
+      {
+        "name": "payment_after_qc_passed",
+        "type": "conditional",
+        "condition": "IF payment_date IS NOT NULL THEN qc_passed = true AND qc_inspection_date IS NOT NULL",
+        "message": "Payment cannot be made until QC inspection is passed"
+      }
+    ]
+  },
+  "automation": {
+    "triggers": [
+      {
+        "event": "status_change",
+        "to": "audit_scheduled",
+        "action": "send_letter",
+        "template": "audit_appointment_confirmation",
+        "recipient": "household"
+      },
+      {
+        "event": "status_change",
+        "to": "approved",
+        "action": "create_task",
+        "task": {
+          "subject": "Assign contractor for project {project_number}",
+          "assigned_to": "weatherization_coordinator"
+        }
+      },
+      {
+        "event": "status_change",
+        "to": "work_completed",
+        "action": "create_task",
+        "task": {
+          "subject": "Schedule QC inspection for {project_number}",
+          "assigned_to": "weatherization_coordinator",
+          "due_date": "work_completion_date + 7 days"
+        }
+      },
+      {
+        "event": "status_change",
+        "to": "closed",
+        "action": "generate_report",
+        "template": "weatherization_completion_report",
+        "include": ["audit_data", "measures_installed", "energy_savings", "costs", "photos"]
+      },
+      {
+        "event": "sla_approaching",
+        "metric": "audit_completion",
+        "action": "notify_supervisor",
+        "message": "Weatherization project {project_number} audit not completed, approaching SLA"
+      },
+      {
+        "event": "field_change",
+        "field": "payment_status",
+        "action": "log_audit",
+        "details": {
+          "field": "payment_status",
+          "invoice_amount": "invoice_amount",
+          "payment_date": "payment_date",
+          "contractor": "contractor_name",
+          "reason": "Financial transaction audit trail for accountability"
+        }
+      },
+      {
+        "event": "field_change",
+        "field": "payment_date",
+        "action": "log_audit",
+        "details": {
+          "payment_date": "payment_date",
+          "invoice_amount": "invoice_amount",
+          "contractor": "contractor_name",
+          "payment_approved_by": "updated_by",
+          "reason": "Payment completion audit for financial accountability"
+        }
+      }
+    ]
+  },
+  "reporting": {
+    "required_fields_for_doe": [
+      "property_type",
+      "year_built",
+      "square_footage",
+      "heating_fuel",
+      "measures",
+      "blower_door_pre_cfm",
+      "blower_door_post_cfm",
+      "total_actual_cost",
+      "work_completion_date"
+    ]
+  }
+}

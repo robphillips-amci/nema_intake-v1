@@ -1,0 +1,214 @@
+{
+  "entity": "Program",
+  "namespace": "nema",
+  "version": "1.0",
+  "description": "Disaster assistance programs available to survivors (FEMA, SBA, Red Cross, state/local, nonprofits).",
+  "capabilities": [
+    "audit",
+    "lifecycle"
+  ],
+  "fields": [
+    {
+      "name": "program_code",
+      "type": "string",
+      "required": true,
+      "unique": true,
+      "description": "Unique code (e.g., FEMA_IHP_HA, SBA_HOME, RED_CROSS)"
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "required": true,
+      "description": "Full program name"
+    },
+    {
+      "name": "description",
+      "type": "text",
+      "required": true,
+      "description": "What the program provides"
+    },
+    {
+      "name": "program_type",
+      "type": "enum",
+      "required": true,
+      "values": [
+        "fema_ihp_housing",
+        "fema_ihp_ona",
+        "sba_disaster_loan",
+        "red_cross",
+        "state_grant",
+        "county_grant",
+        "nonprofit",
+        "utility_assistance",
+        "crisis_counseling",
+        "legal_services",
+        "case_management"
+      ]
+    },
+    {
+      "name": "category",
+      "type": "enum",
+      "required": true,
+      "values": [
+        "housing",
+        "personal_property",
+        "financial",
+        "health",
+        "employment",
+        "services"
+      ]
+    },
+    {
+      "name": "administering_agency",
+      "type": "string",
+      "required": true,
+      "description": "Agency that runs the program (FEMA, SBA, American Red Cross, etc.)"
+    },
+    {
+      "name": "is_federal",
+      "type": "boolean",
+      "required": true,
+      "default": false,
+      "description": "Whether this is a federal program"
+    },
+    {
+      "name": "requires_fema_registration",
+      "type": "boolean",
+      "required": false,
+      "default": false,
+      "description": "Whether applicant must register with FEMA first"
+    },
+    {
+      "name": "external_application_url",
+      "type": "string",
+      "required": false,
+      "description": "URL to external application (for federal programs)"
+    },
+    {
+      "name": "external_application_instructions",
+      "type": "text",
+      "required": false,
+      "description": "Instructions for applying to external program"
+    },
+    {
+      "name": "can_apply_internally",
+      "type": "boolean",
+      "required": true,
+      "default": false,
+      "description": "Whether survivors can apply through our system"
+    },
+    {
+      "name": "eligibility_summary",
+      "type": "text",
+      "required": true,
+      "description": "Human-readable summary of who qualifies"
+    },
+    {
+      "name": "applies_to",
+      "type": "enum",
+      "required": true,
+      "values": ["household", "individual"],
+      "description": "Whether eligibility is at household or individual level"
+    },
+    {
+      "name": "assistance_type",
+      "type": "enum",
+      "required": true,
+      "values": [
+        "cash_grant",
+        "loan",
+        "services",
+        "temporary_housing",
+        "home_repair",
+        "personal_property_replacement"
+      ]
+    },
+    {
+      "name": "max_benefit_amount",
+      "type": "decimal",
+      "required": false,
+      "description": "Maximum benefit amount (null if variable or unlimited)"
+    },
+    {
+      "name": "requires_citizenship",
+      "type": "boolean",
+      "required": true,
+      "default": true,
+      "description": "Whether US citizenship/qualified alien status is required"
+    },
+    {
+      "name": "income_limit_fpl_percent",
+      "type": "integer",
+      "required": false,
+      "description": "Income limit as FPL percentage (null if no income test)"
+    },
+    {
+      "name": "dob_category",
+      "type": "enum",
+      "required": true,
+      "values": ["fema_ihp", "insurance", "sba", "other_federal", "state", "nonprofit", "exempt"],
+      "description": "Category for Duplication of Benefits tracking"
+    },
+    {
+      "name": "priority_order",
+      "type": "integer",
+      "required": true,
+      "default": 100,
+      "description": "Display order in Recovery Roadmap (lower = higher priority)"
+    },
+    {
+      "name": "is_active",
+      "type": "boolean",
+      "required": true,
+      "default": true
+    },
+    {
+      "name": "status",
+      "type": "enum",
+      "required": true,
+      "values": ["active", "suspended", "discontinued"],
+      "default": "active"
+    }
+  ],
+  "relationships": [
+    {
+      "entity": "EligibilityRule",
+      "type": "one-to-many",
+      "foreignKey": "program_id"
+    },
+    {
+      "entity": "EligibilityDetermination",
+      "type": "one-to-many",
+      "foreignKey": "program_id"
+    },
+    {
+      "entity": "Assistance",
+      "type": "one-to-many",
+      "foreignKey": "program_id"
+    },
+    {
+      "entity": "DisasterProgram",
+      "type": "one-to-many",
+      "foreignKey": "program_id"
+    }
+  ],
+  "lifecycle": {
+    "states": [
+      { "name": "active", "description": "Program accepting applications" },
+      { "name": "suspended", "description": "Temporarily not accepting applications" },
+      { "name": "discontinued", "description": "Program no longer available" }
+    ],
+    "transitions": [
+      { "from": "active", "to": "suspended" },
+      { "from": "suspended", "to": "active" },
+      { "from": ["active", "suspended"], "to": "discontinued" }
+    ]
+  },
+  "security": {
+    "roles": [
+      { "role": "survivor", "permissions": ["read"] },
+      { "role": "case_manager", "permissions": ["read"] },
+      { "role": "admin", "permissions": ["read", "update", "create", "delete"] }
+    ]
+  }
+}

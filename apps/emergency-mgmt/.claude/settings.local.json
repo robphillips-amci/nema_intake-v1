@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm test:*)",
+      "Bash(grep:*)",
+      "Bash(npm run build:*)",
+      "Bash(gh pr list:*)",
+      "Bash(npm run generate:app:*)",
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "Bash(psql:*)",
+      "Bash(node -e:*)",
+      "Bash(docker ps:*)",
+      "Bash(PGPASSWORD=test_password psql:*)"
+    ]
+  }
+}

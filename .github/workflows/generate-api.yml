@@ -1,0 +1,27 @@
+name: Generate API Documentation
+
+on:
+  push:
+    paths:
+      - 'manifests/**/*.json'
+  workflow_dispatch:
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+      - run: npm ci
+      - name: Generate OpenAPI specs
+        run: npm run generate:openapi emergency-mgmt
+      - name: Commit generated specs
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add apps/emergency-mgmt/generated/api/openapi/
+          git diff --quiet || git commit -m "chore: regenerate OpenAPI specs [skip ci]"
+          git push

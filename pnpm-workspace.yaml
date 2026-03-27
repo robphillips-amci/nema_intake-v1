@@ -1,0 +1,4 @@
+packages:
+  - 'src'
+  - 'packages/@cohesive/*'
+  - 'apps/*'

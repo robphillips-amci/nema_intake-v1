@@ -1,0 +1,756 @@
+openapi: 3.1.0
+info:
+  title: ProjectWorksheet API
+  version: 1.0.0
+  description: Generated API for ProjectWorksheet entity
+servers:
+  - url: https://api.example.com/api/v1
+paths:
+  /projectworksheets:
+    get:
+      summary: List projectworksheets
+      operationId: listProjectWorksheets
+      tags:
+        - ProjectWorksheet
+      parameters:
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/Sort"
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/ProjectWorksheet"
+                  meta:
+                    type: object
+                    properties:
+                      page:
+                        type: integer
+                      limit:
+                        type: integer
+                      total:
+                        type: integer
+    post:
+      summary: Create ProjectWorksheet
+      operationId: createProjectWorksheet
+      tags:
+        - ProjectWorksheet
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProjectWorksheet"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProjectWorksheet"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+  /projectworksheets/{id}:
+    get:
+      summary: Get ProjectWorksheet
+      operationId: getProjectWorksheet
+      tags:
+        - ProjectWorksheet
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProjectWorksheet"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    patch:
+      summary: Update ProjectWorksheet
+      operationId: updateProjectWorksheet
+      tags:
+        - ProjectWorksheet
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProjectWorksheet"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProjectWorksheet"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      summary: Delete ProjectWorksheet
+      operationId: deleteProjectWorksheet
+      tags:
+        - ProjectWorksheet
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /projectworksheets/{id}/transitions/ready_for_review:
+    post:
+      summary: Transition ProjectWorksheet to ready_for_review
+      operationId: ready_for_reviewProjectWorksheet
+      tags:
+        - ProjectWorksheet
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Transition successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProjectWorksheet"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /projectworksheets/{id}/transitions/draft:
+    post:
+      summary: Transition ProjectWorksheet to draft
+      operationId: draftProjectWorksheet
+      tags:
+        - ProjectWorksheet
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Transition successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProjectWorksheet"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /projectworksheets/{id}/transitions/submitted_to_fema:
+    post:
+      summary: Transition ProjectWorksheet to submitted_to_fema
+      operationId: submitted_to_femaProjectWorksheet
+      tags:
+        - ProjectWorksheet
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Transition successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProjectWorksheet"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /projectworksheets/{id}/transitions/under_fema_review:
+    post:
+      summary: Transition ProjectWorksheet to under_fema_review
+      operationId: under_fema_reviewProjectWorksheet
+      tags:
+        - ProjectWorksheet
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Transition successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProjectWorksheet"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /projectworksheets/{id}/transitions/obligated:
+    post:
+      summary: Transition ProjectWorksheet to obligated
+      operationId: obligatedProjectWorksheet
+      tags:
+        - ProjectWorksheet
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Transition successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProjectWorksheet"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /projectworksheets/{id}/transitions/start:
+    post:
+      summary: Transition ProjectWorksheet to in_progress
+      operationId: startProjectWorksheet
+      tags:
+        - ProjectWorksheet
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Transition successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProjectWorksheet"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /projectworksheets/{id}/transitions/completed:
+    post:
+      summary: Transition ProjectWorksheet to completed
+      operationId: completedProjectWorksheet
+      tags:
+        - ProjectWorksheet
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Transition successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProjectWorksheet"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /projectworksheets/{id}/transitions/close:
+    post:
+      summary: Transition ProjectWorksheet to closed
+      operationId: closeProjectWorksheet
+      tags:
+        - ProjectWorksheet
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Transition successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProjectWorksheet"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /projectworksheets/{id}/audit:
+    get:
+      summary: Get ProjectWorksheet audit trail
+      operationId: getProjectWorksheetAudit
+      tags:
+        - ProjectWorksheet
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Audit trail
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AuditLogEntry"
+  /projectworksheets/{id}/assign:
+    post:
+      summary: Assign ProjectWorksheet
+      operationId: manageProjectWorksheetAssignment
+      tags:
+        - ProjectWorksheet
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                assigned_to:
+                  type: string
+                  format: uuid
+                notes:
+                  type: string
+              required:
+                - assigned_to
+      responses:
+        "200":
+          description: Assigned
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProjectWorksheet"
+  /projectworksheets/{id}/assignment-history:
+    get:
+      summary: Get ProjectWorksheet assignment history
+      operationId: getProjectWorksheetAssignmentHistory
+      tags:
+        - ProjectWorksheet
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Assignment history
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    assigned_to:
+                      type: string
+                      format: uuid
+                    assigned_at:
+                      type: string
+                      format: date-time
+                    assigned_by:
+                      type: string
+                      format: uuid
+  /projectworksheets/{id}/approvals:
+    get:
+      summary: Get ProjectWorksheet approvals
+      operationId: getProjectWorksheetApprovals
+      tags:
+        - ProjectWorksheet
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Approval history
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    approved_by:
+                      type: string
+                      format: uuid
+                    approved_at:
+                      type: string
+                      format: date-time
+                    rejection_reason:
+                      type:
+                        - string
+                        - "null"
+    post:
+      summary: Request approval for ProjectWorksheet
+      operationId: requestProjectWorksheetApproval
+      tags:
+        - ProjectWorksheet
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                approver:
+                  type: string
+                  format: uuid
+                notes:
+                  type: string
+      responses:
+        "200":
+          description: Approval requested
+  /projectworksheets/{id}/sla-status:
+    get:
+      summary: Get ProjectWorksheet SLA status
+      operationId: getProjectWorksheetSLAStatus
+      tags:
+        - ProjectWorksheet
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: SLA status
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  sla_target:
+                    type: string
+                    format: date-time
+                  sla_breached:
+                    type: boolean
+                  sla_breached_at:
+                    type:
+                      - string
+                      - "null"
+                    format: date-time
+                  time_remaining_ms:
+                    type: integer
+components:
+  schemas:
+    BaseEntity:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        deleted_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        version:
+          type: integer
+      required:
+        - id
+        - created_at
+        - updated_at
+        - version
+    AuditableEntity:
+      allOf:
+        - $ref: "#/components/schemas/BaseEntity"
+        - type: object
+          properties:
+            created_by:
+              type: string
+              format: uuid
+            updated_by:
+              type: string
+              format: uuid
+          required:
+            - created_by
+            - updated_by
+    AssignableEntity:
+      type: object
+      properties:
+        assigned_to:
+          type:
+            - string
+            - "null"
+          format: uuid
+        assigned_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        assigned_by:
+          type:
+            - string
+            - "null"
+          format: uuid
+    AuditLogEntry:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        entity:
+          type: string
+        entity_id:
+          type: string
+          format: uuid
+        action:
+          type: string
+          enum:
+            - create
+            - update
+            - delete
+            - state_change
+        changed_by:
+          type: string
+          format: uuid
+        changed_at:
+          type: string
+          format: date-time
+        changes:
+          type: object
+        previous_values:
+          type: object
+        new_values:
+          type: object
+    ProjectWorksheet:
+      allOf:
+        - $ref: "#/components/schemas/AuditableEntity"
+        - type: object
+          properties:
+            pw_number:
+              type: string
+              description: Project Worksheet number
+            disaster_number:
+              type: string
+              description: FEMA disaster declaration number
+            fema_pa_id:
+              type: string
+              description: Applicant's FEMA Public Assistance identifier
+            project_title:
+              type: string
+              description: Brief project title
+            damage_description:
+              type: string
+              description: Detailed damage description
+            scope_of_work:
+              type: string
+              description: Detailed scope of work for repairs/restoration
+            category:
+              type: string
+              enum:
+                - a_debris_removal
+                - b_emergency_protective
+                - c_roads_bridges
+                - d_water_control
+                - e_buildings_equipment
+                - f_utilities
+                - g_parks_recreation
+              description: FEMA PA work category
+            project_size:
+              type: string
+              enum:
+                - small
+                - large
+              description: "Project size based on annual threshold (FY2026: $1,062,900)"
+            estimated_cost:
+              type: string
+              description: Estimated project cost
+            actual_cost:
+              type: string
+              description: Actual documented cost (required for large projects)
+            federal_share_percentage:
+              type: string
+              description: Federal cost share percentage (typically 75%, can be 90-100%)
+            incident_start_date:
+              type: string
+              format: date
+              description: Date incident occurred or emergency work started
+            incident_end_date:
+              type: string
+              format: date
+              description: Date incident ended or emergency work completed
+            rpa_submission_deadline:
+              type: string
+              format: date
+              description: Request for Public Assistance deadline (declaration + 30 days)
+            completion_deadline:
+              type: string
+              format: date
+              description: Work completion deadline (Cat A/B = 6mo, Cat C-G = 18mo)
+            work_type:
+              type: string
+              enum:
+                - emergency
+                - permanent
+                - improved_project
+                - alternate_project
+              description: Type of work being performed
+            primary_facility_id:
+              type: string
+              format: uuid
+              description: Primary facility affected by this project
+          required:
+            - pw_number
+            - disaster_number
+            - fema_pa_id
+            - project_title
+            - damage_description
+            - scope_of_work
+            - category
+            - estimated_cost
+            - incident_start_date
+            - work_type
+  responses:
+    BadRequest:
+      description: Bad Request
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              message:
+                type: string
+    NotFound:
+      description: Not Found
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              message:
+                type: string
+    Conflict:
+      description: Conflict - Transition not allowed
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              message:
+                type: string
+              details:
+                type: object
+                properties:
+                  current_state:
+                    type: string
+                  attempted_transition:
+                    type: string
+                  allowed_transitions:
+                    type: array
+                    items:
+                      type: string
+    Forbidden:
+      description: Forbidden - Capability not available
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              message:
+                type: string
+              details:
+                type: object
+                properties:
+                  capability:
+                    type: string
+                  reason:
+                    type: string
+  parameters:
+    Page:
+      name: page
+      in: query
+      schema:
+        type: integer
+        default: 1
+    Limit:
+      name: limit
+      in: query
+      schema:
+        type: integer
+        default: 50
+    Sort:
+      name: sort
+      in: query
+      schema:
+        type: string

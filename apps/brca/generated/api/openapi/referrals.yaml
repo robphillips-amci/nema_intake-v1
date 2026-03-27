@@ -1,0 +1,520 @@
+openapi: 3.1.0
+info:
+  title: Referral API
+  version: 1.0.0
+  description: Generated API for Referral entity
+servers:
+  - url: https://api.example.com/api/v1
+paths:
+  /referrals:
+    get:
+      summary: List referrals
+      operationId: listReferrals
+      tags:
+        - Referral
+      parameters:
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/Sort"
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Referral"
+                  meta:
+                    type: object
+                    properties:
+                      page:
+                        type: integer
+                      limit:
+                        type: integer
+                      total:
+                        type: integer
+    post:
+      summary: Create Referral
+      operationId: createReferral
+      tags:
+        - Referral
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Referral"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Referral"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+  /referrals/{id}:
+    get:
+      summary: Get Referral
+      operationId: getReferral
+      tags:
+        - Referral
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Referral"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    patch:
+      summary: Update Referral
+      operationId: updateReferral
+      tags:
+        - Referral
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Referral"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Referral"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      summary: Delete Referral
+      operationId: deleteReferral
+      tags:
+        - Referral
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /referrals/{id}/transitions/contacted_agency:
+    post:
+      summary: Transition Referral to contacted_agency
+      operationId: contacted_agencyReferral
+      tags:
+        - Referral
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Transition successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Referral"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /referrals/{id}/transitions/family_contacted_agency:
+    post:
+      summary: Transition Referral to family_contacted_agency
+      operationId: family_contacted_agencyReferral
+      tags:
+        - Referral
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Transition successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Referral"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /referrals/{id}/transitions/appointment_scheduled:
+    post:
+      summary: Transition Referral to appointment_scheduled
+      operationId: appointment_scheduledReferral
+      tags:
+        - Referral
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Transition successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Referral"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /referrals/{id}/transitions/services_received:
+    post:
+      summary: Transition Referral to services_received
+      operationId: services_receivedReferral
+      tags:
+        - Referral
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Transition successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Referral"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /referrals/{id}/transitions/agency_unable_to_serve:
+    post:
+      summary: Transition Referral to agency_unable_to_serve
+      operationId: agency_unable_to_serveReferral
+      tags:
+        - Referral
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Transition successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Referral"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+components:
+  schemas:
+    BaseEntity:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        deleted_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        version:
+          type: integer
+      required:
+        - id
+        - created_at
+        - updated_at
+        - version
+    AuditableEntity:
+      allOf:
+        - $ref: "#/components/schemas/BaseEntity"
+        - type: object
+          properties:
+            created_by:
+              type: string
+              format: uuid
+            updated_by:
+              type: string
+              format: uuid
+          required:
+            - created_by
+            - updated_by
+    AssignableEntity:
+      type: object
+      properties:
+        assigned_to:
+          type:
+            - string
+            - "null"
+          format: uuid
+        assigned_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        assigned_by:
+          type:
+            - string
+            - "null"
+          format: uuid
+    AuditLogEntry:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        entity:
+          type: string
+        entity_id:
+          type: string
+          format: uuid
+        action:
+          type: string
+          enum:
+            - create
+            - update
+            - delete
+            - state_change
+        changed_by:
+          type: string
+          format: uuid
+        changed_at:
+          type: string
+          format: date-time
+        changes:
+          type: object
+        previous_values:
+          type: object
+        new_values:
+          type: object
+    Referral:
+      allOf:
+        - $ref: "#/components/schemas/BaseEntity"
+        - type: object
+          properties:
+            referral_number:
+              type: string
+            referral_date:
+              type: string
+              format: date
+            referred_to_organization:
+              type: string
+              description: Name of external agency
+            organization_contact_name:
+              type: string
+            organization_phone:
+              type: string
+            organization_email:
+              type: string
+            service_needed:
+              type: string
+              description: What service family needs from this organization
+            service_category:
+              type: string
+              enum:
+                - mental_health
+                - domestic_violence
+                - substance_abuse
+                - legal_aid
+                - healthcare
+                - food_pantry
+                - clothing
+                - job_training
+                - housing
+                - utility_assistance
+                - transportation
+                - disability_services
+                - other
+            urgency:
+              type: string
+              enum:
+                - routine
+                - soon
+                - urgent
+                - emergency
+            referral_method:
+              type: string
+              enum:
+                - phone_call
+                - email
+                - fax
+                - warm_handoff
+                - letter
+                - online_form
+              description: How referral was made
+            information_shared:
+              type: string
+              description: What information was shared with partner organization (with
+                consent)
+            consent_obtained:
+              type: boolean
+              description: Family consented to sharing information
+            consent_date:
+              type: string
+              format: date
+            status:
+              type: string
+              enum:
+                - pending
+                - contacted_agency
+                - family_contacted_agency
+                - appointment_scheduled
+                - services_received
+                - declined_by_family
+                - agency_unable_to_serve
+                - no_follow_up
+            family_followed_up:
+              type: boolean
+              description: Did family contact the agency?
+            appointment_date:
+              type: string
+              format: date
+            services_received:
+              type: boolean
+              description: Did family receive services?
+            outcome:
+              type: string
+              description: What happened as a result of referral
+            follow_up_date:
+              type: string
+              format: date
+              description: When to check back with family about referral
+            notes:
+              type: string
+          required:
+            - referral_number
+            - referral_date
+            - referred_to_organization
+            - service_needed
+            - service_category
+            - urgency
+            - referral_method
+            - consent_obtained
+            - status
+  responses:
+    BadRequest:
+      description: Bad Request
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              message:
+                type: string
+    NotFound:
+      description: Not Found
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              message:
+                type: string
+    Conflict:
+      description: Conflict - Transition not allowed
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              message:
+                type: string
+              details:
+                type: object
+                properties:
+                  current_state:
+                    type: string
+                  attempted_transition:
+                    type: string
+                  allowed_transitions:
+                    type: array
+                    items:
+                      type: string
+    Forbidden:
+      description: Forbidden - Capability not available
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              message:
+                type: string
+              details:
+                type: object
+                properties:
+                  capability:
+                    type: string
+                  reason:
+                    type: string
+  parameters:
+    Page:
+      name: page
+      in: query
+      schema:
+        type: integer
+        default: 1
+    Limit:
+      name: limit
+      in: query
+      schema:
+        type: integer
+        default: 50
+    Sort:
+      name: sort
+      in: query
+      schema:
+        type: string

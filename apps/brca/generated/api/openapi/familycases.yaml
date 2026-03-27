@@ -1,0 +1,539 @@
+openapi: 3.1.0
+info:
+  title: FamilyCase API
+  version: 1.0.0
+  description: Generated API for FamilyCase entity
+servers:
+  - url: https://api.example.com/api/v1
+paths:
+  /familycases:
+    get:
+      summary: List familycases
+      operationId: listFamilyCases
+      tags:
+        - FamilyCase
+      parameters:
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/Sort"
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/FamilyCase"
+                  meta:
+                    type: object
+                    properties:
+                      page:
+                        type: integer
+                      limit:
+                        type: integer
+                      total:
+                        type: integer
+    post:
+      summary: Create FamilyCase
+      operationId: createFamilyCase
+      tags:
+        - FamilyCase
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FamilyCase"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FamilyCase"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+  /familycases/{id}:
+    get:
+      summary: Get FamilyCase
+      operationId: getFamilyCase
+      tags:
+        - FamilyCase
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FamilyCase"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    patch:
+      summary: Update FamilyCase
+      operationId: updateFamilyCase
+      tags:
+        - FamilyCase
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FamilyCase"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FamilyCase"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      summary: Delete FamilyCase
+      operationId: deleteFamilyCase
+      tags:
+        - FamilyCase
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /familycases/{id}/transitions/active:
+    post:
+      summary: Transition FamilyCase to active
+      operationId: activeFamilyCase
+      tags:
+        - FamilyCase
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Transition successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FamilyCase"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /familycases/{id}/transitions/inactive:
+    post:
+      summary: Transition FamilyCase to inactive
+      operationId: inactiveFamilyCase
+      tags:
+        - FamilyCase
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Transition successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FamilyCase"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /familycases/{id}/transitions/closed_successful:
+    post:
+      summary: Transition FamilyCase to closed_successful
+      operationId: closed_successfulFamilyCase
+      tags:
+        - FamilyCase
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Transition successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FamilyCase"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /familycases/{id}/transitions/closed_unsuccessful:
+    post:
+      summary: Transition FamilyCase to closed_unsuccessful
+      operationId: closed_unsuccessfulFamilyCase
+      tags:
+        - FamilyCase
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Transition successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FamilyCase"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /familycases/{id}/transitions/closed_moved:
+    post:
+      summary: Transition FamilyCase to closed_moved
+      operationId: closed_movedFamilyCase
+      tags:
+        - FamilyCase
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Transition successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FamilyCase"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /familycases/{id}/transitions/closed_unresponsive:
+    post:
+      summary: Transition FamilyCase to closed_unresponsive
+      operationId: closed_unresponsiveFamilyCase
+      tags:
+        - FamilyCase
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Transition successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FamilyCase"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+components:
+  schemas:
+    BaseEntity:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        deleted_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        version:
+          type: integer
+      required:
+        - id
+        - created_at
+        - updated_at
+        - version
+    AuditableEntity:
+      allOf:
+        - $ref: "#/components/schemas/BaseEntity"
+        - type: object
+          properties:
+            created_by:
+              type: string
+              format: uuid
+            updated_by:
+              type: string
+              format: uuid
+          required:
+            - created_by
+            - updated_by
+    AssignableEntity:
+      type: object
+      properties:
+        assigned_to:
+          type:
+            - string
+            - "null"
+          format: uuid
+        assigned_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        assigned_by:
+          type:
+            - string
+            - "null"
+          format: uuid
+    AuditLogEntry:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        entity:
+          type: string
+        entity_id:
+          type: string
+          format: uuid
+        action:
+          type: string
+          enum:
+            - create
+            - update
+            - delete
+            - state_change
+        changed_by:
+          type: string
+          format: uuid
+        changed_at:
+          type: string
+          format: date-time
+        changes:
+          type: object
+        previous_values:
+          type: object
+        new_values:
+          type: object
+    FamilyCase:
+      allOf:
+        - $ref: "#/components/schemas/BaseEntity"
+        - type: object
+          properties:
+            case_number:
+              type: string
+            case_type:
+              type: string
+              enum:
+                - comprehensive_case_management
+                - emergency_assistance
+                - employment_services
+                - education_support
+                - housing_counseling
+                - crisis_intervention
+            open_date:
+              type: string
+              format: date
+            close_date:
+              type: string
+              format: date
+            status:
+              type: string
+              enum:
+                - intake
+                - active
+                - inactive
+                - closed_successful
+                - closed_unsuccessful
+                - closed_moved
+                - closed_unresponsive
+            presenting_needs:
+              type: array
+              items:
+                type: string
+              description: Issues family presented with at intake
+            initial_assessment_date:
+              type: string
+              format: date
+            initial_assessment_notes:
+              type: string
+              description: Case manager's initial assessment
+            family_strengths:
+              type: string
+              description: Assets and strengths identified
+            barriers:
+              type: array
+              items:
+                type: string
+              description: Barriers to self-sufficiency (transportation, childcare, education,
+                language, etc.)
+            goals:
+              type: array
+              items:
+                type: string
+              description: Family Partnership Agreement goals
+            baseline_snapshot:
+              type: object
+              description: Family status at case opening for outcome measurement
+            outcomes_achieved:
+              type: array
+              items:
+                type: string
+              description: ROMA outcomes achieved during case
+            last_contact_date:
+              type: string
+              format: date
+            contact_frequency:
+              type: string
+              enum:
+                - weekly
+                - bi_weekly
+                - monthly
+                - quarterly
+                - as_needed
+            next_scheduled_contact:
+              type: string
+              format: date
+            closure_reason:
+              type: string
+              enum:
+                - goals_achieved
+                - moved_out_of_area
+                - no_longer_eligible
+                - client_unresponsive
+                - client_declined_services
+                - referred_to_other_agency
+            closure_notes:
+              type: string
+            follow_up_date:
+              type: string
+              format: date
+              description: Follow-up contact after case closure to measure sustainability
+          required:
+            - case_number
+            - case_type
+            - open_date
+            - status
+  responses:
+    BadRequest:
+      description: Bad Request
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              message:
+                type: string
+    NotFound:
+      description: Not Found
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              message:
+                type: string
+    Conflict:
+      description: Conflict - Transition not allowed
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              message:
+                type: string
+              details:
+                type: object
+                properties:
+                  current_state:
+                    type: string
+                  attempted_transition:
+                    type: string
+                  allowed_transitions:
+                    type: array
+                    items:
+                      type: string
+    Forbidden:
+      description: Forbidden - Capability not available
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              message:
+                type: string
+              details:
+                type: object
+                properties:
+                  capability:
+                    type: string
+                  reason:
+                    type: string
+  parameters:
+    Page:
+      name: page
+      in: query
+      schema:
+        type: integer
+        default: 1
+    Limit:
+      name: limit
+      in: query
+      schema:
+        type: integer
+        default: 50
+    Sort:
+      name: sort
+      in: query
+      schema:
+        type: string

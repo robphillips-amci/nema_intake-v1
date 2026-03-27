@@ -1,0 +1,67 @@
+{
+  "entity": "Resource",
+  "namespace": "emergency",
+  "version": "1.0.0",
+  "description": "Emergency resources including vehicles, equipment, supplies, and personnel available for incident response",
+  "fields": [
+    {
+      "name": "name",
+      "type": "string",
+      "required": true,
+      "description": "Name or identifier of the resource"
+    },
+    {
+      "name": "type",
+      "type": "enum",
+      "required": true,
+      "values": ["vehicle", "equipment", "supplies", "personnel"],
+      "description": "Category of resource"
+    },
+    {
+      "name": "quantity",
+      "type": "integer",
+      "required": false,
+      "description": "Quantity available for equipment and supplies"
+    },
+    {
+      "name": "location_ref",
+      "type": "reference",
+      "reference": "Location",
+      "required": false,
+      "description": "Current location of the resource"
+    },
+    {
+      "name": "incident_ref",
+      "type": "reference",
+      "reference": "Incident",
+      "required": false,
+      "description": "Incident to which this resource is assigned"
+    }
+  ],
+  "capabilities": [
+    {
+      "capability": "audit",
+      "binding": "always"
+    },
+    {
+      "capability": "assignment",
+      "binding": "always"
+    }
+  ],
+  "lifecycle": {
+    "states": ["available", "assigned", "in_use", "maintenance", "retired"],
+    "initial": "available",
+    "transitions": [
+      { "from": "available", "to": "assigned" },
+      { "from": "assigned", "to": "in_use" },
+      { "from": "in_use", "to": "assigned" },
+      { "from": "in_use", "to": "maintenance" },
+      { "from": "assigned", "to": "maintenance" },
+      { "from": "maintenance", "to": "available" },
+      { "from": "available", "to": "retired" },
+      { "from": "assigned", "to": "retired" },
+      { "from": "in_use", "to": "retired" },
+      { "from": "maintenance", "to": "retired" }
+    ]
+  }
+}

@@ -1,0 +1,467 @@
+openapi: 3.1.0
+info:
+  title: Document API
+  version: 1.0.0
+  description: Generated API for Document entity
+servers:
+  - url: https://api.example.com/api/v1
+paths:
+  /documents:
+    get:
+      summary: List documents
+      operationId: listDocuments
+      tags:
+        - Document
+      parameters:
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/Sort"
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Document"
+                  meta:
+                    type: object
+                    properties:
+                      page:
+                        type: integer
+                      limit:
+                        type: integer
+                      total:
+                        type: integer
+    post:
+      summary: Create Document
+      operationId: createDocument
+      tags:
+        - Document
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Document"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Document"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+  /documents/{id}:
+    get:
+      summary: Get Document
+      operationId: getDocument
+      tags:
+        - Document
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Document"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    patch:
+      summary: Update Document
+      operationId: updateDocument
+      tags:
+        - Document
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Document"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Document"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      summary: Delete Document
+      operationId: deleteDocument
+      tags:
+        - Document
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          $ref: "#/components/responses/NotFound"
+components:
+  schemas:
+    BaseEntity:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        deleted_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        version:
+          type: integer
+      required:
+        - id
+        - created_at
+        - updated_at
+        - version
+    AuditableEntity:
+      allOf:
+        - $ref: "#/components/schemas/BaseEntity"
+        - type: object
+          properties:
+            created_by:
+              type: string
+              format: uuid
+            updated_by:
+              type: string
+              format: uuid
+          required:
+            - created_by
+            - updated_by
+    AssignableEntity:
+      type: object
+      properties:
+        assigned_to:
+          type:
+            - string
+            - "null"
+          format: uuid
+        assigned_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        assigned_by:
+          type:
+            - string
+            - "null"
+          format: uuid
+    AuditLogEntry:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        entity:
+          type: string
+        entity_id:
+          type: string
+          format: uuid
+        action:
+          type: string
+          enum:
+            - create
+            - update
+            - delete
+            - state_change
+        changed_by:
+          type: string
+          format: uuid
+        changed_at:
+          type: string
+          format: date-time
+        changes:
+          type: object
+        previous_values:
+          type: object
+        new_values:
+          type: object
+    Document:
+      allOf:
+        - $ref: "#/components/schemas/BaseEntity"
+        - type: object
+          properties:
+            document_number:
+              type: string
+            document_type:
+              type: string
+              enum:
+                - id_drivers_license
+                - id_state_id
+                - birth_certificate
+                - social_security_card
+                - income_proof_paystub
+                - income_proof_tax_return
+                - income_proof_benefit_letter
+                - immunization_record
+                - medical_exam
+                - dental_exam
+                - iep
+                - ifsp
+                - consent_photo_video
+                - consent_medical_treatment
+                - consent_information_sharing
+                - consent_background_check
+                - application_form
+                - enrollment_form
+                - home_visit_report
+                - inspection_report
+                - weatherization_audit
+                - weatherization_work_order
+                - contractor_invoice
+                - lease_agreement
+                - income_certification_hud
+                - approval_letter
+                - denial_letter
+                - referral_letter
+                - volunteer_agreement
+                - background_check_result
+                - training_certificate
+                - photo_before
+                - photo_after
+                - other
+            document_category:
+              type: string
+              enum:
+                - identification
+                - income_verification
+                - health_medical
+                - consent_permission
+                - application_enrollment
+                - case_notes
+                - inspection_audit
+                - financial
+                - legal
+                - correspondence
+                - photo
+                - other
+              description: High-level category for organization
+            file_name:
+              type: string
+              description: Original file name
+            file_path:
+              type: string
+              description: Secure storage location (S3, Azure Blob, etc.)
+            file_size_bytes:
+              type: integer
+            mime_type:
+              type: string
+              description: e.g., application/pdf, image/jpeg, image/png
+            uploaded_by:
+              type: string
+              description: Staff member or 'self-service' if uploaded by family
+            upload_date:
+              type: string
+              format: date-time
+            upload_method:
+              type: string
+              enum:
+                - staff_upload
+                - kiosk_scan
+                - kiosk_photo
+                - online_portal
+                - email
+                - scanned_paper
+              description: How document was added to system
+            description:
+              type: string
+              description: Staff notes about this document
+            document_date:
+              type: string
+              format: date
+              description: Date on the document itself (e.g., paystub date, exam date)
+            expiration_date:
+              type: string
+              format: date
+              description: When document expires (income docs after 6 months, IDs,
+                immunizations, etc.)
+            expired:
+              type: boolean
+              description: Whether document has expired
+            days_until_expiration:
+              type: integer
+              description: Days until expiration (negative if already expired)
+            verified_by:
+              type: string
+              description: Staff member who verified/reviewed document
+            verified_date:
+              type: string
+              format: date
+            verification_notes:
+              type: string
+            requires_signature:
+              type: boolean
+            signature_status:
+              type: string
+              enum:
+                - not_required
+                - pending
+                - signed
+                - declined
+            signed_by:
+              type: string
+              description: Person who signed (from household)
+            signature_date:
+              type: string
+              format: date-time
+            signature_ip_address:
+              type: string
+              description: IP address for legal proof of signature
+            signature_method:
+              type: string
+              enum:
+                - wet_signature
+                - tablet_signature
+                - docusign
+                - adobe_sign
+                - online_portal
+            signature_envelope_id:
+              type: string
+              description: External e-signature service envelope/transaction ID
+            document_version:
+              type: integer
+              description: Document revision number if document updated (renamed from
+                'version' to avoid reserved field name)
+            replaces_document_id:
+              type: string
+              description: ID of previous document revision this replaces
+            tags:
+              type: array
+              items:
+                type: string
+              description: Custom tags for search and organization
+            confidential:
+              type: boolean
+              description: Extra restricted access (IEP, health records, etc.)
+          required:
+            - document_number
+            - document_type
+            - document_category
+            - file_name
+            - file_path
+            - file_size_bytes
+            - mime_type
+            - uploaded_by
+            - upload_date
+            - upload_method
+            - requires_signature
+            - document_version
+            - confidential
+  responses:
+    BadRequest:
+      description: Bad Request
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              message:
+                type: string
+    NotFound:
+      description: Not Found
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              message:
+                type: string
+    Conflict:
+      description: Conflict - Transition not allowed
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              message:
+                type: string
+              details:
+                type: object
+                properties:
+                  current_state:
+                    type: string
+                  attempted_transition:
+                    type: string
+                  allowed_transitions:
+                    type: array
+                    items:
+                      type: string
+    Forbidden:
+      description: Forbidden - Capability not available
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              message:
+                type: string
+              details:
+                type: object
+                properties:
+                  capability:
+                    type: string
+                  reason:
+                    type: string
+  parameters:
+    Page:
+      name: page
+      in: query
+      schema:
+        type: integer
+        default: 1
+    Limit:
+      name: limit
+      in: query
+      schema:
+        type: integer
+        default: 50
+    Sort:
+      name: sort
+      in: query
+      schema:
+        type: string

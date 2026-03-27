@@ -1,0 +1,76 @@
+{
+  "entity": "CostLineItem",
+  "namespace": "fema-pa",
+  "version": "1.0.0",
+  "description": "Individual cost entries within Project Worksheets. Supports labor, equipment, materials, contracts with auto-population from readiness data.",
+  "fields": [
+    {
+      "name": "project_worksheet_id",
+      "type": "reference",
+      "references": "ProjectWorksheet",
+      "required": true,
+      "description": "Project Worksheet this cost belongs to"
+    },
+    {
+      "name": "cost_type",
+      "type": "enum",
+      "values": ["labor", "equipment", "materials", "contract", "other"],
+      "required": true,
+      "description": "Type of cost"
+    },
+    {
+      "name": "description",
+      "type": "string",
+      "required": true,
+      "description": "Cost item description"
+    },
+    {
+      "name": "quantity",
+      "type": "decimal",
+      "required": true,
+      "description": "Quantity of units"
+    },
+    {
+      "name": "unit",
+      "type": "string",
+      "required": true,
+      "description": "Unit of measure (hours, each, tons, cubic yards, etc.)"
+    },
+    {
+      "name": "unit_cost",
+      "type": "decimal",
+      "required": true,
+      "description": "Cost per unit (auto-populated for labor/equipment from Personnel/Equipment records)"
+    },
+    {
+      "name": "total_cost",
+      "type": "decimal",
+      "computed": true,
+      "description": "Total cost (quantity × unit_cost)"
+    },
+    {
+      "name": "personnel_id",
+      "type": "reference",
+      "references": "Personnel",
+      "description": "Personnel record (required if cost_type = labor)"
+    },
+    {
+      "name": "equipment_id",
+      "type": "reference",
+      "references": "Equipment",
+      "description": "Equipment record (required if cost_type = equipment)"
+    },
+    {
+      "name": "date_of_work",
+      "type": "date",
+      "required": true,
+      "description": "Date work was performed or cost incurred"
+    }
+  ],
+  "capabilities": [
+    {
+      "capability": "audit",
+      "binding": "always"
+    }
+  ]
+}

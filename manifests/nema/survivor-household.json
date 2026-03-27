@@ -1,0 +1,310 @@
+{
+  "entity": "SurvivorHousehold",
+  "namespace": "nema",
+  "version": "1.0",
+  "description": "Groups survivors for household-level eligibility determination. Contains income, damage, and insurance information.",
+  "capabilities": [
+    "audit",
+    "lifecycle"
+  ],
+  "fields": [
+    {
+      "name": "disaster_event_id",
+      "type": "reference",
+      "references": "DisasterEvent",
+      "required": true
+    },
+    {
+      "name": "household_number",
+      "type": "string",
+      "required": true,
+      "unique": true,
+      "auto_generated": true,
+      "pattern": "NEMA-{year}-{sequence}",
+      "description": "Auto-generated household identifier"
+    },
+    {
+      "name": "head_survivor_id",
+      "type": "reference",
+      "references": "Survivor",
+      "required": false,
+      "description": "The head of household (primary applicant)"
+    },
+    {
+      "name": "household_size",
+      "type": "integer",
+      "required": true,
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "damaged_address",
+      "type": "text",
+      "required": true,
+      "encrypted": true,
+      "description": "Address of the damaged property"
+    },
+    {
+      "name": "damaged_address_county",
+      "type": "string",
+      "required": true,
+      "description": "County of the damaged property (for eligibility)"
+    },
+    {
+      "name": "damaged_address_state",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "damaged_address_zip",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "current_address",
+      "type": "text",
+      "required": false,
+      "encrypted": true,
+      "description": "Where the household is currently staying (if displaced)"
+    },
+    {
+      "name": "is_displaced",
+      "type": "boolean",
+      "required": true,
+      "default": false,
+      "description": "Whether household is displaced from their home"
+    },
+    {
+      "name": "owns_or_rents",
+      "type": "enum",
+      "required": true,
+      "values": ["own", "rent", "living_with_others", "homeless_before_disaster"]
+    },
+    {
+      "name": "damage_level",
+      "type": "enum",
+      "required": true,
+      "values": ["none", "minor", "major", "destroyed", "inaccessible"],
+      "description": "Level of damage to the home"
+    },
+    {
+      "name": "home_habitable",
+      "type": "boolean",
+      "required": true,
+      "description": "Whether the home is safe to live in"
+    },
+    {
+      "name": "water_damage_height",
+      "type": "enum",
+      "required": false,
+      "values": ["none", "under_18_inches", "over_18_inches", "unknown"],
+      "description": "Height of water damage inside home (for Red Cross eligibility)"
+    },
+    {
+      "name": "pre_disaster_annual_income",
+      "type": "decimal",
+      "required": true,
+      "description": "Total household income before the disaster"
+    },
+    {
+      "name": "current_annual_income",
+      "type": "decimal",
+      "required": false,
+      "description": "Current household income (if changed due to disaster)"
+    },
+    {
+      "name": "income_verified",
+      "type": "boolean",
+      "required": false,
+      "default": false
+    },
+    {
+      "name": "receives_snap",
+      "type": "boolean",
+      "required": false,
+      "default": false,
+      "description": "Receives SNAP benefits (categorical eligibility)"
+    },
+    {
+      "name": "receives_tanf",
+      "type": "boolean",
+      "required": false,
+      "default": false,
+      "description": "Receives TANF benefits (categorical eligibility)"
+    },
+    {
+      "name": "receives_ssi",
+      "type": "boolean",
+      "required": false,
+      "default": false,
+      "description": "Receives SSI benefits (categorical eligibility)"
+    },
+    {
+      "name": "has_homeowners_insurance",
+      "type": "boolean",
+      "required": true,
+      "default": false
+    },
+    {
+      "name": "has_flood_insurance",
+      "type": "boolean",
+      "required": true,
+      "default": false
+    },
+    {
+      "name": "has_renters_insurance",
+      "type": "boolean",
+      "required": false,
+      "default": false
+    },
+    {
+      "name": "insurance_claim_filed",
+      "type": "boolean",
+      "required": false,
+      "default": false
+    },
+    {
+      "name": "insurance_settlement_amount",
+      "type": "decimal",
+      "required": false,
+      "description": "Amount received from insurance (for DOB calculation)"
+    },
+    {
+      "name": "insurance_claim_status",
+      "type": "enum",
+      "required": false,
+      "values": ["not_filed", "filed_pending", "partial_payment", "fully_paid", "denied"],
+      "default": "not_filed"
+    },
+    {
+      "name": "personal_property_damaged",
+      "type": "boolean",
+      "required": false,
+      "default": false
+    },
+    {
+      "name": "vehicle_damaged",
+      "type": "boolean",
+      "required": false,
+      "default": false
+    },
+    {
+      "name": "has_disaster_related_death",
+      "type": "boolean",
+      "required": false,
+      "default": false,
+      "description": "Whether a household member died due to the disaster"
+    },
+    {
+      "name": "needs_temporary_housing",
+      "type": "boolean",
+      "required": false,
+      "default": false
+    },
+    {
+      "name": "needs_home_repair",
+      "type": "boolean",
+      "required": false,
+      "default": false
+    },
+    {
+      "name": "has_medical_needs",
+      "type": "boolean",
+      "required": false,
+      "default": false
+    },
+    {
+      "name": "has_childcare_needs",
+      "type": "boolean",
+      "required": false,
+      "default": false
+    },
+    {
+      "name": "employment_impacted",
+      "type": "boolean",
+      "required": false,
+      "default": false,
+      "description": "Whether employment was affected by the disaster"
+    },
+    {
+      "name": "consent_share_information",
+      "type": "boolean",
+      "required": true,
+      "default": false
+    },
+    {
+      "name": "consent_date",
+      "type": "date",
+      "required": false
+    },
+    {
+      "name": "status",
+      "type": "enum",
+      "required": true,
+      "values": ["draft", "submitted", "in_review", "determined", "closed"],
+      "default": "draft"
+    }
+  ],
+  "relationships": [
+    {
+      "entity": "DisasterEvent",
+      "type": "many-to-one",
+      "foreignKey": "disaster_event_id"
+    },
+    {
+      "entity": "Survivor",
+      "type": "one-to-many",
+      "foreignKey": "survivor_household_id",
+      "description": "Members of this household"
+    },
+    {
+      "entity": "IntakeApplication",
+      "type": "one-to-many",
+      "foreignKey": "survivor_household_id"
+    },
+    {
+      "entity": "EligibilityDetermination",
+      "type": "one-to-many",
+      "foreignKey": "survivor_household_id"
+    },
+    {
+      "entity": "Assistance",
+      "type": "one-to-many",
+      "foreignKey": "survivor_household_id"
+    }
+  ],
+  "lifecycle": {
+    "states": [
+      { "name": "draft", "description": "Application in progress" },
+      { "name": "submitted", "description": "Application submitted for review" },
+      { "name": "in_review", "description": "Being reviewed by staff" },
+      { "name": "determined", "description": "Eligibility determined" },
+      { "name": "closed", "description": "Case closed" }
+    ],
+    "transitions": [
+      { "from": "draft", "to": "submitted" },
+      { "from": "submitted", "to": "in_review" },
+      { "from": "in_review", "to": "determined" },
+      { "from": "determined", "to": "closed" },
+      { "from": ["submitted", "in_review"], "to": "draft" }
+    ]
+  },
+  "security": {
+    "pii_fields": ["damaged_address", "current_address", "pre_disaster_annual_income"],
+    "roles": [
+      {
+        "role": "survivor",
+        "permissions": ["read", "update"],
+        "condition": "own_household"
+      },
+      {
+        "role": "case_manager",
+        "permissions": ["read", "update", "create"]
+      },
+      {
+        "role": "admin",
+        "permissions": ["read", "update", "create", "delete"]
+      }
+    ]
+  }
+}

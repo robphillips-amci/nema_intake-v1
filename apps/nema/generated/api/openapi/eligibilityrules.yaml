@@ -1,0 +1,366 @@
+openapi: 3.1.0
+info:
+  title: EligibilityRule API
+  version: 1.0.0
+  description: Generated API for EligibilityRule entity
+servers:
+  - url: https://api.example.com/api/v1
+paths:
+  /eligibilityrules:
+    get:
+      summary: List eligibilityrules
+      operationId: listEligibilityRules
+      tags:
+        - EligibilityRule
+      parameters:
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/Sort"
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/EligibilityRule"
+                  meta:
+                    type: object
+                    properties:
+                      page:
+                        type: integer
+                      limit:
+                        type: integer
+                      total:
+                        type: integer
+    post:
+      summary: Create EligibilityRule
+      operationId: createEligibilityRule
+      tags:
+        - EligibilityRule
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EligibilityRule"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EligibilityRule"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+  /eligibilityrules/{id}:
+    get:
+      summary: Get EligibilityRule
+      operationId: getEligibilityRule
+      tags:
+        - EligibilityRule
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EligibilityRule"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    patch:
+      summary: Update EligibilityRule
+      operationId: updateEligibilityRule
+      tags:
+        - EligibilityRule
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EligibilityRule"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EligibilityRule"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      summary: Delete EligibilityRule
+      operationId: deleteEligibilityRule
+      tags:
+        - EligibilityRule
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          $ref: "#/components/responses/NotFound"
+components:
+  schemas:
+    BaseEntity:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        deleted_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        version:
+          type: integer
+      required:
+        - id
+        - created_at
+        - updated_at
+        - version
+    AuditableEntity:
+      allOf:
+        - $ref: "#/components/schemas/BaseEntity"
+        - type: object
+          properties:
+            created_by:
+              type: string
+              format: uuid
+            updated_by:
+              type: string
+              format: uuid
+          required:
+            - created_by
+            - updated_by
+    AssignableEntity:
+      type: object
+      properties:
+        assigned_to:
+          type:
+            - string
+            - "null"
+          format: uuid
+        assigned_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        assigned_by:
+          type:
+            - string
+            - "null"
+          format: uuid
+    AuditLogEntry:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        entity:
+          type: string
+        entity_id:
+          type: string
+          format: uuid
+        action:
+          type: string
+          enum:
+            - create
+            - update
+            - delete
+            - state_change
+        changed_by:
+          type: string
+          format: uuid
+        changed_at:
+          type: string
+          format: date-time
+        changes:
+          type: object
+        previous_values:
+          type: object
+        new_values:
+          type: object
+    EligibilityRule:
+      allOf:
+        - $ref: "#/components/schemas/BaseEntity"
+        - type: object
+          properties:
+            program_id:
+              type: string
+              format: uuid
+            rule_code:
+              type: string
+              description: Unique code within program (e.g., FEMA-COUNTY, FEMA-CITIZENSHIP)
+            name:
+              type: string
+              description: Human-readable rule name
+            description:
+              type: string
+            applies_to:
+              type: string
+              enum:
+                - household
+                - individual
+                - disaster
+              description: What entity this rule evaluates
+            field_path:
+              type: string
+              description: Dot-notation path to field (e.g., household.damaged_address_county)
+            operator:
+              type: string
+              description: Comparison operator (equals, in, greater_than, fpl_percent_lte,
+                in_declared_county, damage_level_gte, etc.)
+            value:
+              type: string
+              description: Single comparison value
+            value_min:
+              type: string
+              description: Minimum value for range operators
+            value_max:
+              type: string
+              description: Maximum value for range operators
+            values:
+              type: array
+              items:
+                type: string
+              description: Array of values for 'in' operator
+            rule_logic:
+              type: string
+              description: must_pass, should_pass, bonus, or or_group_*
+            priority_order:
+              type: integer
+              description: Order of evaluation (lower = earlier)
+            failure_message:
+              type: string
+              description: Message shown when rule fails
+            success_message:
+              type: string
+              description: Message shown when rule passes
+            is_active:
+              type: boolean
+          required:
+            - program_id
+            - rule_code
+            - name
+            - applies_to
+            - field_path
+            - operator
+            - rule_logic
+            - priority_order
+            - failure_message
+            - success_message
+            - is_active
+  responses:
+    BadRequest:
+      description: Bad Request
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              message:
+                type: string
+    NotFound:
+      description: Not Found
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              message:
+                type: string
+    Conflict:
+      description: Conflict - Transition not allowed
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              message:
+                type: string
+              details:
+                type: object
+                properties:
+                  current_state:
+                    type: string
+                  attempted_transition:
+                    type: string
+                  allowed_transitions:
+                    type: array
+                    items:
+                      type: string
+    Forbidden:
+      description: Forbidden - Capability not available
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              message:
+                type: string
+              details:
+                type: object
+                properties:
+                  capability:
+                    type: string
+                  reason:
+                    type: string
+  parameters:
+    Page:
+      name: page
+      in: query
+      schema:
+        type: integer
+        default: 1
+    Limit:
+      name: limit
+      in: query
+      schema:
+        type: integer
+        default: 50
+    Sort:
+      name: sort
+      in: query
+      schema:
+        type: string

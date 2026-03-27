@@ -1,0 +1,30 @@
+{
+  "name": "@cohesive/rules-engine",
+  "version": "1.0.0",
+  "description": "Configurable rules evaluation engine for eligibility, qualification, and business rule processing",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": "./dist/index.js",
+    "./types": "./dist/types.js",
+    "./operators": "./dist/operators/index.js",
+    "./evaluator": "./dist/evaluator.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "devDependencies": {
+    "typescript": "^5.3.3",
+    "vitest": "^1.2.0"
+  },
+  "keywords": [
+    "rules-engine",
+    "eligibility",
+    "business-rules",
+    "evaluation"
+  ]
+}

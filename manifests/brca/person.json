@@ -1,0 +1,267 @@
+{
+  "entity": "Person",
+  "namespace": "brca",
+  "version": "1.0",
+  "description": "Individual person who can have multiple roles (child, adult, senior, volunteer, tenant). Part of a household and can participate in various programs.",
+  "capabilities": [
+    "audit"
+  ],
+  "fields": [
+    {
+      "name": "first_name",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "middle_name",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "last_name",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "suffix",
+      "type": "string",
+      "required": false,
+      "description": "Jr., Sr., III, etc."
+    },
+    {
+      "name": "date_of_birth",
+      "type": "date",
+      "required": true
+    },
+    {
+      "name": "age",
+      "type": "integer",
+      "computed": "calculated from date_of_birth",
+      "description": "Age in years"
+    },
+    {
+      "name": "ssn",
+      "type": "string",
+      "required": false,
+      "encrypted": true,
+      "validation": {
+        "pattern": "^\\d{3}-\\d{2}-\\d{4}$"
+      },
+      "description": "Social Security Number (encrypted, PII)"
+    },
+    {
+      "name": "gender",
+      "type": "enum",
+      "required": false,
+      "values": ["male", "female", "non_binary", "prefer_not_to_say"]
+    },
+    {
+      "name": "race",
+      "type": "array",
+      "items": {
+        "type": "enum",
+        "values": [
+          "american_indian_alaska_native",
+          "asian",
+          "black_african_american",
+          "native_hawaiian_pacific_islander",
+          "white",
+          "other"
+        ]
+      },
+      "description": "Can select multiple races"
+    },
+    {
+      "name": "ethnicity",
+      "type": "enum",
+      "required": false,
+      "values": ["hispanic_latino", "not_hispanic_latino"]
+    },
+    {
+      "name": "relationship_to_head",
+      "type": "enum",
+      "required": true,
+      "values": [
+        "head_of_household",
+        "spouse",
+        "partner",
+        "child",
+        "parent",
+        "grandparent",
+        "grandchild",
+        "sibling",
+        "other_relative",
+        "unrelated"
+      ]
+    },
+    {
+      "name": "roles",
+      "type": "array",
+      "items": {
+        "type": "enum",
+        "values": [
+          "adult",
+          "child",
+          "senior",
+          "volunteer",
+          "tenant",
+          "parent",
+          "caregiver"
+        ]
+      },
+      "description": "Person can have multiple roles"
+    },
+    {
+      "name": "primary_language",
+      "type": "enum",
+      "required": true,
+      "values": ["english", "spanish", "other"],
+      "default": "english"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "required": false,
+      "default": false
+    },
+    {
+      "name": "disability_type",
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "required": false,
+      "description": "Types of disabilities if applicable"
+    },
+    {
+      "name": "foster_child",
+      "type": "boolean",
+      "required": false,
+      "default": false
+    },
+    {
+      "name": "homeless",
+      "type": "boolean",
+      "required": false,
+      "default": false
+    },
+    {
+      "name": "veteran",
+      "type": "boolean",
+      "required": false,
+      "default": false
+    },
+    {
+      "name": "email",
+      "type": "string",
+      "required": false,
+      "validation": {
+        "pattern": "^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$"
+      }
+    },
+    {
+      "name": "phone",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "emergency_contact_name",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "emergency_contact_phone",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "emergency_contact_relationship",
+      "type": "string",
+      "required": false
+    }
+  ],
+  "relationships": [
+    {
+      "entity": "Household",
+      "type": "many-to-one",
+      "foreignKey": "household_id",
+      "required": true,
+      "description": "Household this person belongs to"
+    },
+    {
+      "entity": "ChildcareEnrollment",
+      "type": "one-to-many",
+      "foreignKey": "child_id",
+      "description": "Childcare program enrollments (if child)"
+    },
+    {
+      "entity": "HealthRecord",
+      "type": "one-to-many",
+      "foreignKey": "person_id",
+      "description": "Health records (immunizations, screenings, etc.)"
+    },
+    {
+      "entity": "Volunteer",
+      "type": "one-to-one",
+      "foreignKey": "person_id",
+      "description": "Volunteer program participation (if volunteer)"
+    },
+    {
+      "entity": "Document",
+      "type": "one-to-many",
+      "foreignKey": "person_id",
+      "description": "Documents specific to this person"
+    }
+  ],
+  "security": {
+    "roles": [
+      {
+        "role": "front_desk",
+        "permissions": ["read", "create"]
+      },
+      {
+        "role": "case_manager",
+        "permissions": ["read", "update", "create"]
+      },
+      {
+        "role": "health_staff",
+        "permissions": ["read", "update"],
+        "field_access": ["HealthRecord"]
+      },
+      {
+        "role": "supervisor",
+        "permissions": ["read", "update", "create", "delete"]
+      }
+    ],
+    "field_restrictions": [
+      {
+        "field": "ssn",
+        "roles": ["supervisor", "director"],
+        "action": "read",
+        "description": "SSN is PII, restricted access"
+      },
+      {
+        "field": "disability_type",
+        "roles": ["case_manager", "health_staff", "supervisor", "director"],
+        "action": "read",
+        "description": "Sensitive health information"
+      }
+    ]
+  },
+  "validation": {
+    "rules": [
+      {
+        "name": "unique_ssn",
+        "type": "uniqueness",
+        "field": "ssn",
+        "message": "This Social Security Number is already in the system. Please verify."
+      },
+      {
+        "name": "age_calculation",
+        "type": "computed",
+        "field": "age",
+        "formula": "YEAR(CURRENT_DATE) - YEAR(date_of_birth)"
+      }
+    ]
+  }
+}

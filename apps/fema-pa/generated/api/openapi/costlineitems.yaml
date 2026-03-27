@@ -1,0 +1,372 @@
+openapi: 3.1.0
+info:
+  title: CostLineItem API
+  version: 1.0.0
+  description: Generated API for CostLineItem entity
+servers:
+  - url: https://api.example.com/api/v1
+paths:
+  /costlineitems:
+    get:
+      summary: List costlineitems
+      operationId: listCostLineItems
+      tags:
+        - CostLineItem
+      parameters:
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/Sort"
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/CostLineItem"
+                  meta:
+                    type: object
+                    properties:
+                      page:
+                        type: integer
+                      limit:
+                        type: integer
+                      total:
+                        type: integer
+    post:
+      summary: Create CostLineItem
+      operationId: createCostLineItem
+      tags:
+        - CostLineItem
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CostLineItem"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CostLineItem"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+  /costlineitems/{id}:
+    get:
+      summary: Get CostLineItem
+      operationId: getCostLineItem
+      tags:
+        - CostLineItem
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CostLineItem"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    patch:
+      summary: Update CostLineItem
+      operationId: updateCostLineItem
+      tags:
+        - CostLineItem
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CostLineItem"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CostLineItem"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      summary: Delete CostLineItem
+      operationId: deleteCostLineItem
+      tags:
+        - CostLineItem
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /costlineitems/{id}/audit:
+    get:
+      summary: Get CostLineItem audit trail
+      operationId: getCostLineItemAudit
+      tags:
+        - CostLineItem
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Audit trail
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AuditLogEntry"
+components:
+  schemas:
+    BaseEntity:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        deleted_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        version:
+          type: integer
+      required:
+        - id
+        - created_at
+        - updated_at
+        - version
+    AuditableEntity:
+      allOf:
+        - $ref: "#/components/schemas/BaseEntity"
+        - type: object
+          properties:
+            created_by:
+              type: string
+              format: uuid
+            updated_by:
+              type: string
+              format: uuid
+          required:
+            - created_by
+            - updated_by
+    AssignableEntity:
+      type: object
+      properties:
+        assigned_to:
+          type:
+            - string
+            - "null"
+          format: uuid
+        assigned_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        assigned_by:
+          type:
+            - string
+            - "null"
+          format: uuid
+    AuditLogEntry:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        entity:
+          type: string
+        entity_id:
+          type: string
+          format: uuid
+        action:
+          type: string
+          enum:
+            - create
+            - update
+            - delete
+            - state_change
+        changed_by:
+          type: string
+          format: uuid
+        changed_at:
+          type: string
+          format: date-time
+        changes:
+          type: object
+        previous_values:
+          type: object
+        new_values:
+          type: object
+    CostLineItem:
+      allOf:
+        - $ref: "#/components/schemas/AuditableEntity"
+        - type: object
+          properties:
+            project_worksheet_id:
+              type: string
+              format: uuid
+              description: Project Worksheet this cost belongs to
+            cost_type:
+              type: string
+              enum:
+                - labor
+                - equipment
+                - materials
+                - contract
+                - other
+              description: Type of cost
+            description:
+              type: string
+              description: Cost item description
+            quantity:
+              type: string
+              description: Quantity of units
+            unit:
+              type: string
+              description: Unit of measure (hours, each, tons, cubic yards, etc.)
+            unit_cost:
+              type: string
+              description: Cost per unit (auto-populated for labor/equipment from
+                Personnel/Equipment records)
+            total_cost:
+              type: string
+              description: Total cost (quantity × unit_cost)
+            personnel_id:
+              type: string
+              format: uuid
+              description: Personnel record (required if cost_type = labor)
+            equipment_id:
+              type: string
+              format: uuid
+              description: Equipment record (required if cost_type = equipment)
+            date_of_work:
+              type: string
+              format: date
+              description: Date work was performed or cost incurred
+          required:
+            - project_worksheet_id
+            - cost_type
+            - description
+            - quantity
+            - unit
+            - unit_cost
+            - date_of_work
+  responses:
+    BadRequest:
+      description: Bad Request
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              message:
+                type: string
+    NotFound:
+      description: Not Found
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              message:
+                type: string
+    Conflict:
+      description: Conflict - Transition not allowed
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              message:
+                type: string
+              details:
+                type: object
+                properties:
+                  current_state:
+                    type: string
+                  attempted_transition:
+                    type: string
+                  allowed_transitions:
+                    type: array
+                    items:
+                      type: string
+    Forbidden:
+      description: Forbidden - Capability not available
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              message:
+                type: string
+              details:
+                type: object
+                properties:
+                  capability:
+                    type: string
+                  reason:
+                    type: string
+  parameters:
+    Page:
+      name: page
+      in: query
+      schema:
+        type: integer
+        default: 1
+    Limit:
+      name: limit
+      in: query
+      schema:
+        type: integer
+        default: 50
+    Sort:
+      name: sort
+      in: query
+      schema:
+        type: string

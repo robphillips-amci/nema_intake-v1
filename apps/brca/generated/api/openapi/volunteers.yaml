@@ -1,0 +1,547 @@
+openapi: 3.1.0
+info:
+  title: Volunteer API
+  version: 1.0.0
+  description: Generated API for Volunteer entity
+servers:
+  - url: https://api.example.com/api/v1
+paths:
+  /volunteers:
+    get:
+      summary: List volunteers
+      operationId: listVolunteers
+      tags:
+        - Volunteer
+      parameters:
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/Sort"
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Volunteer"
+                  meta:
+                    type: object
+                    properties:
+                      page:
+                        type: integer
+                      limit:
+                        type: integer
+                      total:
+                        type: integer
+    post:
+      summary: Create Volunteer
+      operationId: createVolunteer
+      tags:
+        - Volunteer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Volunteer"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Volunteer"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+  /volunteers/{id}:
+    get:
+      summary: Get Volunteer
+      operationId: getVolunteer
+      tags:
+        - Volunteer
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Volunteer"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    patch:
+      summary: Update Volunteer
+      operationId: updateVolunteer
+      tags:
+        - Volunteer
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Volunteer"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Volunteer"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      summary: Delete Volunteer
+      operationId: deleteVolunteer
+      tags:
+        - Volunteer
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /volunteers/{id}/transitions/background_check_pending:
+    post:
+      summary: Transition Volunteer to background_check_pending
+      operationId: background_check_pendingVolunteer
+      tags:
+        - Volunteer
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Transition successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Volunteer"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /volunteers/{id}/transitions/training:
+    post:
+      summary: Transition Volunteer to training
+      operationId: trainingVolunteer
+      tags:
+        - Volunteer
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Transition successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Volunteer"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /volunteers/{id}/transitions/active:
+    post:
+      summary: Transition Volunteer to active
+      operationId: activeVolunteer
+      tags:
+        - Volunteer
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Transition successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Volunteer"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /volunteers/{id}/transitions/inactive_temporary:
+    post:
+      summary: Transition Volunteer to inactive_temporary
+      operationId: inactive_temporaryVolunteer
+      tags:
+        - Volunteer
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Transition successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Volunteer"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /volunteers/{id}/transitions/completed:
+    post:
+      summary: Transition Volunteer to completed
+      operationId: completedVolunteer
+      tags:
+        - Volunteer
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Transition successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Volunteer"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /volunteers/{id}/transitions/withdrawn:
+    post:
+      summary: Transition Volunteer to withdrawn
+      operationId: withdrawnVolunteer
+      tags:
+        - Volunteer
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Transition successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Volunteer"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+components:
+  schemas:
+    BaseEntity:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        deleted_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        version:
+          type: integer
+      required:
+        - id
+        - created_at
+        - updated_at
+        - version
+    AuditableEntity:
+      allOf:
+        - $ref: "#/components/schemas/BaseEntity"
+        - type: object
+          properties:
+            created_by:
+              type: string
+              format: uuid
+            updated_by:
+              type: string
+              format: uuid
+          required:
+            - created_by
+            - updated_by
+    AssignableEntity:
+      type: object
+      properties:
+        assigned_to:
+          type:
+            - string
+            - "null"
+          format: uuid
+        assigned_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        assigned_by:
+          type:
+            - string
+            - "null"
+          format: uuid
+    AuditLogEntry:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        entity:
+          type: string
+        entity_id:
+          type: string
+          format: uuid
+        action:
+          type: string
+          enum:
+            - create
+            - update
+            - delete
+            - state_change
+        changed_by:
+          type: string
+          format: uuid
+        changed_at:
+          type: string
+          format: date-time
+        changes:
+          type: object
+        previous_values:
+          type: object
+        new_values:
+          type: object
+    Volunteer:
+      allOf:
+        - $ref: "#/components/schemas/BaseEntity"
+        - type: object
+          properties:
+            volunteer_number:
+              type: string
+            volunteer_type:
+              type: string
+              enum:
+                - foster_grandparent_program
+                - scsep
+                - head_start_parent
+                - general_volunteer
+            application_date:
+              type: string
+              format: date
+            start_date:
+              type: string
+              format: date
+              description: When volunteer began serving
+            end_date:
+              type: string
+              format: date
+            status:
+              type: string
+              enum:
+                - applied
+                - background_check_pending
+                - training
+                - active
+                - inactive_temporary
+                - inactive_medical_leave
+                - completed
+                - withdrawn
+                - terminated
+            background_check_status:
+              type: string
+              enum:
+                - not_started
+                - pending
+                - cleared
+                - concerns
+                - failed
+            background_check_date:
+              type: string
+              format: date
+            background_check_expiration:
+              type: string
+              format: date
+              description: Background checks expire after 3 years
+            skills_interests:
+              type: array
+              items:
+                type: string
+              description: Skills and interests (tutoring, gardening, clerical, mentoring,
+                etc.)
+            availability:
+              type: object
+            placements:
+              type: array
+              items:
+                type: string
+              description: Volunteer can serve at multiple sites
+            training_completed:
+              type: array
+              items:
+                type: string
+            required_training_complete:
+              type: boolean
+              description: Has volunteer completed all required trainings for their program?
+            hours_summary:
+              type: object
+              description: Calculated from time entry records
+            stipend_eligible:
+              type: boolean
+              description: FGP and SCSEP volunteers receive stipends/wages
+            stipend_amount_monthly:
+              type: string
+              description: For FGP (typically small stipend like $3/hour)
+            hourly_wage:
+              type: string
+              description: For SCSEP (minimum wage, part-time paid training position)
+            recognition_awards:
+              type: array
+              items:
+                type: string
+            exit_reason:
+              type: string
+              enum:
+                - program_completed
+                - moved_away
+                - health_reasons
+                - schedule_conflict
+                - found_employment
+                - personal_reasons
+                - deceased
+                - policy_violation
+            exit_notes:
+              type: string
+          required:
+            - volunteer_number
+            - volunteer_type
+            - application_date
+            - status
+            - background_check_status
+            - stipend_eligible
+  responses:
+    BadRequest:
+      description: Bad Request
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              message:
+                type: string
+    NotFound:
+      description: Not Found
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              message:
+                type: string
+    Conflict:
+      description: Conflict - Transition not allowed
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              message:
+                type: string
+              details:
+                type: object
+                properties:
+                  current_state:
+                    type: string
+                  attempted_transition:
+                    type: string
+                  allowed_transitions:
+                    type: array
+                    items:
+                      type: string
+    Forbidden:
+      description: Forbidden - Capability not available
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              message:
+                type: string
+              details:
+                type: object
+                properties:
+                  capability:
+                    type: string
+                  reason:
+                    type: string
+  parameters:
+    Page:
+      name: page
+      in: query
+      schema:
+        type: integer
+        default: 1
+    Limit:
+      name: limit
+      in: query
+      schema:
+        type: integer
+        default: 50
+    Sort:
+      name: sort
+      in: query
+      schema:
+        type: string

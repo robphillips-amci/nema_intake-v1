@@ -1,0 +1,82 @@
+{
+  "entity": "Responder",
+  "namespace": "emergency",
+  "version": "1.0.0",
+  "description": "Emergency responder with certifications, specialties, and availability tracking",
+  "fields": [
+    {
+      "name": "user_id",
+      "type": "uuid",
+      "required": true,
+      "description": "Reference to the user account (UUID without FK constraint)"
+    },
+    {
+      "name": "certifications",
+      "type": "array",
+      "required": false,
+      "description": "List of responder certifications",
+      "items": {
+        "type": "string"
+      }
+    },
+    {
+      "name": "specialties",
+      "type": "array",
+      "required": false,
+      "description": "List of responder specialties",
+      "items": {
+        "type": "string"
+      }
+    },
+    {
+      "name": "availability_status",
+      "type": "enum",
+      "values": ["available", "on_duty", "off_duty", "unavailable"],
+      "required": true,
+      "description": "Current availability status of the responder"
+    },
+    {
+      "name": "contact_number",
+      "type": "string",
+      "required": false,
+      "description": "Primary contact phone number"
+    }
+  ],
+  "capabilities": [
+    {
+      "capability": "audit",
+      "binding": "always"
+    }
+  ],
+  "lifecycle": {
+    "states": ["active", "on_leave", "inactive"],
+    "initial": "active",
+    "transitions": [
+      {
+        "from": "active",
+        "to": "on_leave",
+        "on": "request_leave"
+      },
+      {
+        "from": "on_leave",
+        "to": "active",
+        "on": "return_from_leave"
+      },
+      {
+        "from": "active",
+        "to": "inactive",
+        "on": "deactivate"
+      },
+      {
+        "from": "on_leave",
+        "to": "inactive",
+        "on": "deactivate"
+      },
+      {
+        "from": "inactive",
+        "to": "active",
+        "on": "reactivate"
+      }
+    ]
+  }
+}

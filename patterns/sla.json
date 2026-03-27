@@ -1,0 +1,44 @@
+{
+  "id": "sla",
+  "name": "sla",
+  "type": "capability",
+  "description": "Service Level Agreement tracking with breach detection",
+  "parameters": [
+    {
+      "name": "response_minutes",
+      "type": "integer",
+      "required": true,
+      "description": "Minutes before response SLA breach"
+    },
+    {
+      "name": "resolution_minutes",
+      "type": "integer",
+      "required": true,
+      "description": "Minutes before resolution SLA breach"
+    }
+  ],
+  "fieldsAdded": [
+    {
+      "name": "sla_response_due",
+      "type": "timestamp",
+      "description": "When response is due"
+    },
+    {
+      "name": "sla_resolution_due",
+      "type": "timestamp",
+      "description": "When resolution is due"
+    },
+    {
+      "name": "sla_response_breached",
+      "type": "boolean",
+      "default": false,
+      "description": "Whether response SLA was breached"
+    },
+    {
+      "name": "sla_resolution_breached",
+      "type": "boolean",
+      "default": false,
+      "description": "Whether resolution SLA was breached"
+    }
+  ]
+}

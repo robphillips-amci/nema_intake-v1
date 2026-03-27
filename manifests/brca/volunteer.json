@@ -1,0 +1,483 @@
+{
+  "entity": "Volunteer",
+  "namespace": "brca",
+  "version": "1.0",
+  "description": "Volunteer program participant. Includes Foster Grandparent Program (FGP), Senior Community Service Employment Program (SCSEP), Head Start parent volunteers, and general volunteers. Tracks hours, placements, training, and stipends.",
+  "capabilities": [
+    "audit",
+    "lifecycle",
+    "assignment"
+  ],
+  "fields": [
+    {
+      "name": "volunteer_number",
+      "type": "string",
+      "required": true,
+      "unique": true,
+      "auto_generated": true,
+      "pattern": "VOL-{program_code}-{year}-{sequence}"
+    },
+    {
+      "name": "volunteer_type",
+      "type": "enum",
+      "required": true,
+      "values": [
+        "foster_grandparent_program",
+        "scsep",
+        "head_start_parent",
+        "general_volunteer"
+      ]
+    },
+    {
+      "name": "application_date",
+      "type": "date",
+      "required": true
+    },
+    {
+      "name": "start_date",
+      "type": "date",
+      "required": false,
+      "description": "When volunteer began serving"
+    },
+    {
+      "name": "end_date",
+      "type": "date",
+      "required": false
+    },
+    {
+      "name": "status",
+      "type": "enum",
+      "required": true,
+      "values": [
+        "applied",
+        "background_check_pending",
+        "training",
+        "active",
+        "inactive_temporary",
+        "inactive_medical_leave",
+        "completed",
+        "withdrawn",
+        "terminated"
+      ],
+      "default": "applied"
+    },
+    {
+      "name": "background_check_status",
+      "type": "enum",
+      "required": true,
+      "values": ["not_started", "pending", "cleared", "concerns", "failed"],
+      "default": "not_started"
+    },
+    {
+      "name": "background_check_date",
+      "type": "date",
+      "required": false
+    },
+    {
+      "name": "background_check_expiration",
+      "type": "date",
+      "required": false,
+      "computed": "background_check_date + 3 years",
+      "description": "Background checks expire after 3 years"
+    },
+    {
+      "name": "skills_interests",
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Skills and interests (tutoring, gardening, clerical, mentoring, etc.)"
+    },
+    {
+      "name": "availability",
+      "type": "object",
+      "properties": {
+        "monday": {
+          "type": "boolean"
+        },
+        "tuesday": {
+          "type": "boolean"
+        },
+        "wednesday": {
+          "type": "boolean"
+        },
+        "thursday": {
+          "type": "boolean"
+        },
+        "friday": {
+          "type": "boolean"
+        },
+        "saturday": {
+          "type": "boolean"
+        },
+        "sunday": {
+          "type": "boolean"
+        },
+        "time_preference": {
+          "type": "enum",
+          "values": ["morning", "afternoon", "evening", "flexible"]
+        },
+        "hours_per_week": {
+          "type": "decimal"
+        }
+      }
+    },
+    {
+      "name": "placements",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "site": {
+            "type": "string",
+            "description": "Where volunteer serves (classroom, senior center, office, etc.)"
+          },
+          "supervisor": {
+            "type": "string",
+            "description": "Staff member supervising volunteer"
+          },
+          "start_date": {
+            "type": "date"
+          },
+          "end_date": {
+            "type": "date"
+          },
+          "schedule": {
+            "type": "text",
+            "description": "Days and times at this site"
+          },
+          "activities": {
+            "type": "text",
+            "description": "What volunteer does at this site"
+          }
+        }
+      },
+      "description": "Volunteer can serve at multiple sites"
+    },
+    {
+      "name": "training_completed",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "training_name": {
+            "type": "string"
+          },
+          "completion_date": {
+            "type": "date"
+          },
+          "hours": {
+            "type": "decimal"
+          },
+          "certificate_issued": {
+            "type": "boolean"
+          },
+          "expiration_date": {
+            "type": "date",
+            "description": "If training expires (CPR, First Aid, etc.)"
+          }
+        }
+      }
+    },
+    {
+      "name": "required_training_complete",
+      "type": "boolean",
+      "computed": true,
+      "description": "Has volunteer completed all required trainings for their program?"
+    },
+    {
+      "name": "hours_summary",
+      "type": "object",
+      "computed": true,
+      "properties": {
+        "total_hours_all_time": {
+          "type": "decimal",
+          "description": "Total hours ever volunteered"
+        },
+        "hours_this_year": {
+          "type": "decimal"
+        },
+        "hours_this_month": {
+          "type": "decimal"
+        },
+        "last_service_date": {
+          "type": "date"
+        }
+      },
+      "description": "Calculated from time entry records"
+    },
+    {
+      "name": "stipend_eligible",
+      "type": "boolean",
+      "required": true,
+      "default": false,
+      "description": "FGP and SCSEP volunteers receive stipends/wages"
+    },
+    {
+      "name": "stipend_amount_monthly",
+      "type": "decimal",
+      "required": false,
+      "description": "For FGP (typically small stipend like $3/hour)"
+    },
+    {
+      "name": "hourly_wage",
+      "type": "decimal",
+      "required": false,
+      "description": "For SCSEP (minimum wage, part-time paid training position)"
+    },
+    {
+      "name": "recognition_awards",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "award_type": {
+            "type": "string",
+            "description": "Certificate, pin, gift card, etc."
+          },
+          "award_date": {
+            "type": "date"
+          },
+          "hours_milestone": {
+            "type": "integer",
+            "description": "e.g., 100 hours, 500 hours, 1000 hours"
+          }
+        }
+      }
+    },
+    {
+      "name": "exit_reason",
+      "type": "enum",
+      "values": [
+        "program_completed",
+        "moved_away",
+        "health_reasons",
+        "schedule_conflict",
+        "found_employment",
+        "personal_reasons",
+        "deceased",
+        "policy_violation"
+      ],
+      "required": false
+    },
+    {
+      "name": "exit_notes",
+      "type": "text",
+      "required": false
+    }
+  ],
+  "relationships": [
+    {
+      "entity": "Person",
+      "type": "one-to-one",
+      "foreignKey": "person_id",
+      "required": true,
+      "description": "Person who is volunteering"
+    },
+    {
+      "entity": "Household",
+      "type": "many-to-one",
+      "foreignKey": "household_id",
+      "required": true,
+      "description": "Volunteer's household (for eligibility checks for FGP/SCSEP)"
+    },
+    {
+      "entity": "TimeEntry",
+      "type": "one-to-many",
+      "foreignKey": "volunteer_id",
+      "description": "Clock in/out records or manual time entry"
+    },
+    {
+      "entity": "Document",
+      "type": "one-to-many",
+      "foreignKey": "volunteer_id",
+      "description": "Application, background check, training certificates, volunteer agreement"
+    }
+  ],
+  "lifecycle": {
+    "states": [
+      {
+        "name": "applied",
+        "description": "Application received"
+      },
+      {
+        "name": "background_check_pending",
+        "description": "Waiting for background check results"
+      },
+      {
+        "name": "training",
+        "description": "Completing required trainings"
+      },
+      {
+        "name": "active",
+        "description": "Actively volunteering"
+      },
+      {
+        "name": "inactive_temporary",
+        "description": "Temporary break (vacation, family reasons)"
+      },
+      {
+        "name": "inactive_medical_leave",
+        "description": "Medical leave"
+      },
+      {
+        "name": "completed",
+        "description": "Volunteer completed their service term"
+      },
+      {
+        "name": "withdrawn",
+        "description": "Volunteer chose to leave"
+      },
+      {
+        "name": "terminated",
+        "description": "Volunteer removed from program"
+      }
+    ],
+    "transitions": [
+      {
+        "from": "applied",
+        "to": "background_check_pending",
+        "condition": "Background check initiated"
+      },
+      {
+        "from": "background_check_pending",
+        "to": "training",
+        "condition": "background_check_status = 'cleared'"
+      },
+      {
+        "from": "training",
+        "to": "active",
+        "condition": "required_training_complete = true AND placement assigned",
+        "action": "Send welcome letter, issue volunteer badge"
+      },
+      {
+        "from": "active",
+        "to": "inactive_temporary",
+        "condition": "Temporary leave requested"
+      },
+      {
+        "from": "inactive_temporary",
+        "to": "active",
+        "condition": "Volunteer ready to resume"
+      },
+      {
+        "from": "active",
+        "to": "completed",
+        "condition": "Service term complete (e.g., SCSEP training period finished)",
+        "action": "Certificate of completion, exit survey"
+      },
+      {
+        "from": "active",
+        "to": "withdrawn",
+        "condition": "Volunteer chooses to leave",
+        "action": "Exit interview, thank you letter"
+      }
+    ]
+  },
+  "assignment": {
+    "assignable_to": ["volunteer_coordinator"],
+    "auto_assign_rules": [
+      {
+        "condition": "New volunteer application",
+        "assign_to": "role:volunteer_coordinator",
+        "method": "round_robin"
+      }
+    ]
+  },
+  "security": {
+    "roles": [
+      {
+        "role": "volunteer_coordinator",
+        "permissions": ["read", "update", "create"]
+      },
+      {
+        "role": "site_supervisor",
+        "permissions": ["read", "update"],
+        "filter": "placements.site = user.site",
+        "field_restrictions": ["Cannot access stipend/wage information"]
+      },
+      {
+        "role": "supervisor",
+        "permissions": ["read", "update", "delete"]
+      }
+    ],
+    "field_restrictions": [
+      {
+        "fields": ["background_check_status", "background_check_date"],
+        "roles": ["volunteer_coordinator", "supervisor"],
+        "action": "read"
+      }
+    ]
+  },
+  "validation": {
+    "rules": [
+      {
+        "name": "fgp_age_requirement",
+        "type": "conditional",
+        "condition": "IF volunteer_type = 'foster_grandparent_program' THEN person.age >= 55",
+        "message": "Foster Grandparent Program requires age 55+"
+      },
+      {
+        "name": "fgp_income_requirement",
+        "type": "conditional",
+        "condition": "IF volunteer_type = 'foster_grandparent_program' THEN household.meets_income_limits_200_poverty = true",
+        "message": "Foster Grandparent Program requires low-income eligibility"
+      },
+      {
+        "name": "scsep_age_requirement",
+        "type": "conditional",
+        "condition": "IF volunteer_type = 'scsep' THEN person.age >= 55",
+        "message": "SCSEP requires age 55+"
+      },
+      {
+        "name": "background_check_required",
+        "type": "conditional",
+        "condition": "IF status = 'active' THEN background_check_status = 'cleared'",
+        "message": "Cannot be active volunteer without cleared background check"
+      }
+    ]
+  },
+  "automation": {
+    "triggers": [
+      {
+        "event": "status_change",
+        "to": "active",
+        "action": "create_task",
+        "task": {
+          "subject": "Issue volunteer badge for {person.name}",
+          "assigned_to": "volunteer_coordinator"
+        }
+      },
+      {
+        "event": "date_approaching",
+        "field": "background_check_expiration",
+        "days_before": 60,
+        "action": "create_task",
+        "task": {
+          "subject": "Renew background check for volunteer {person.name}",
+          "assigned_to": "volunteer_coordinator",
+          "due_date": "background_check_expiration"
+        }
+      },
+      {
+        "event": "computed_field_milestone",
+        "field": "hours_summary.total_hours_all_time",
+        "milestones": [100, 250, 500, 1000],
+        "action": "create_task",
+        "task": {
+          "subject": "Recognize volunteer {person.name} for {milestone} hours",
+          "assigned_to": "volunteer_coordinator"
+        }
+      }
+    ]
+  },
+  "reporting": {
+    "required_fields": [
+      "volunteer_type",
+      "hours_summary",
+      "placements",
+      "demographics (from Person entity)"
+    ],
+    "value_calculation": "hours * $30/hour (standard volunteer value rate)"
+  }
+}

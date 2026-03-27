@@ -1,0 +1,24 @@
+{
+  "name": "@cohesive/ui",
+  "version": "1.0.0",
+  "description": "Shared design system for Cohesive platform applications",
+  "type": "module",
+  "exports": {
+    "./styles/*": "./styles/*",
+    "./tailwind.config.js": "./tailwind.config.js",
+    "./components/CohesiveLogo": "./src/components/CohesiveLogo.vue",
+    "./assets/logo.svg": "./src/assets/cohesive-logo.svg"
+  },
+  "files": [
+    "styles/**/*.css",
+    "tailwind.config.js",
+    "src/components/**/*.vue",
+    "src/assets/**/*.svg"
+  ],
+  "peerDependencies": {
+    "tailwindcss": "^3.4.0",
+    "tailwindcss-primeui": "^0.3.0"
+  },
+  "keywords": ["design-system", "css", "tailwind"],
+  "license": "ISC"
+}

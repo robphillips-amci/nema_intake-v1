@@ -1,0 +1,350 @@
+{
+  "entity": "Application",
+  "namespace": "brca",
+  "version": "1.0",
+  "description": "Initial application/intake when a household first seeks services. Single application can check eligibility for multiple programs. Implements 'enter once, use everywhere' principle.",
+  "capabilities": [
+    "audit",
+    "lifecycle",
+    "approval",
+    "sla"
+  ],
+  "fields": [
+    {
+      "name": "application_number",
+      "type": "string",
+      "required": true,
+      "unique": true,
+      "auto_generated": true,
+      "pattern": "APP-{year}-{sequence}",
+      "description": "Unique application identifier"
+    },
+    {
+      "name": "application_date",
+      "type": "date",
+      "required": true,
+      "default": "current_date"
+    },
+    {
+      "name": "application_method",
+      "type": "enum",
+      "required": true,
+      "values": ["in_person", "kiosk", "online_portal", "phone", "mail"],
+      "description": "How the application was submitted"
+    },
+    {
+      "name": "programs_requested",
+      "type": "array",
+      "items": {
+        "type": "enum",
+        "values": [
+          "head_start",
+          "early_head_start",
+          "nc_pre_k",
+          "daycare",
+          "csbg_case_management",
+          "energy_assistance",
+          "weatherization",
+          "senior_meals_home_delivered",
+          "senior_meals_congregate",
+          "adult_day_care",
+          "affordable_housing",
+          "volunteer_foster_grandparent",
+          "volunteer_scsep"
+        ]
+      },
+      "required": true,
+      "description": "Programs the household is applying for"
+    },
+    {
+      "name": "priority_score",
+      "type": "integer",
+      "computed": true,
+      "description": "Calculated priority score based on homeless status, foster child, income, etc."
+    },
+    {
+      "name": "homeless_points",
+      "type": "integer",
+      "default": 0,
+      "description": "15 points if homeless"
+    },
+    {
+      "name": "foster_child_points",
+      "type": "integer",
+      "default": 0,
+      "description": "10 points if foster child in household"
+    },
+    {
+      "name": "working_parent_points",
+      "type": "integer",
+      "default": 0,
+      "description": "5 points if parent is working"
+    },
+    {
+      "name": "over_income_points",
+      "type": "integer",
+      "default": 0,
+      "description": "0 points if over income limits"
+    },
+    {
+      "name": "referral_source",
+      "type": "string",
+      "required": false,
+      "description": "How did you hear about BRCA?"
+    },
+    {
+      "name": "status",
+      "type": "enum",
+      "required": true,
+      "values": [
+        "draft",
+        "submitted",
+        "under_review",
+        "documents_needed",
+        "eligibility_determined",
+        "approved",
+        "denied",
+        "withdrawn"
+      ],
+      "default": "draft"
+    },
+    {
+      "name": "submission_complete",
+      "type": "boolean",
+      "required": true,
+      "default": false,
+      "description": "All required information provided"
+    },
+    {
+      "name": "reviewed_by",
+      "type": "string",
+      "required": false,
+      "description": "Staff member who reviewed application"
+    },
+    {
+      "name": "reviewed_date",
+      "type": "date",
+      "required": false
+    },
+    {
+      "name": "determination_date",
+      "type": "date",
+      "required": false,
+      "description": "When eligibility was determined"
+    },
+    {
+      "name": "determination_letter_sent",
+      "type": "boolean",
+      "default": false
+    },
+    {
+      "name": "determination_letter_sent_date",
+      "type": "date",
+      "required": false
+    },
+    {
+      "name": "notes",
+      "type": "text",
+      "required": false,
+      "description": "Staff notes about this application"
+    }
+  ],
+  "relationships": [
+    {
+      "entity": "Household",
+      "type": "many-to-one",
+      "foreignKey": "household_id",
+      "required": true,
+      "description": "Household submitting this application"
+    },
+    {
+      "entity": "EligibilityDetermination",
+      "type": "one-to-many",
+      "foreignKey": "application_id",
+      "description": "Eligibility results for each program requested"
+    },
+    {
+      "entity": "Document",
+      "type": "one-to-many",
+      "foreignKey": "application_id",
+      "description": "Supporting documents (income proof, IDs, etc.)"
+    },
+    {
+      "entity": "Enrollment",
+      "type": "one-to-many",
+      "foreignKey": "application_id",
+      "description": "Enrollments created from approved application"
+    }
+  ],
+  "lifecycle": {
+    "states": [
+      {
+        "name": "draft",
+        "description": "Application started but not submitted (self-service scenario)"
+      },
+      {
+        "name": "submitted",
+        "description": "Application submitted, awaiting review"
+      },
+      {
+        "name": "under_review",
+        "description": "Staff is reviewing application"
+      },
+      {
+        "name": "documents_needed",
+        "description": "Additional documentation required"
+      },
+      {
+        "name": "eligibility_determined",
+        "description": "Eligibility checked for all requested programs"
+      },
+      {
+        "name": "approved",
+        "description": "Approved for one or more programs"
+      },
+      {
+        "name": "denied",
+        "description": "Not eligible for any requested programs"
+      },
+      {
+        "name": "withdrawn",
+        "description": "Applicant withdrew application"
+      }
+    ],
+    "transitions": [
+      {
+        "from": "draft",
+        "to": "submitted",
+        "condition": "submission_complete = true",
+        "action": "Assign to case manager queue"
+      },
+      {
+        "from": "submitted",
+        "to": "under_review",
+        "condition": "Picked up by staff",
+        "action": "Start SLA timer"
+      },
+      {
+        "from": "under_review",
+        "to": "documents_needed",
+        "condition": "Missing required documents",
+        "action": "Send document request letter"
+      },
+      {
+        "from": "documents_needed",
+        "to": "under_review",
+        "condition": "Documents received"
+      },
+      {
+        "from": "under_review",
+        "to": "eligibility_determined",
+        "condition": "All eligibility checks complete",
+        "action": "Generate determination records"
+      },
+      {
+        "from": "eligibility_determined",
+        "to": "approved",
+        "condition": "Eligible for at least one program",
+        "action": "Send approval letter, create enrollments"
+      },
+      {
+        "from": "eligibility_determined",
+        "to": "denied",
+        "condition": "Not eligible for any program",
+        "action": "Send denial letter with reasons"
+      }
+    ]
+  },
+  "sla": {
+    "metric": "processing_time",
+    "target": "5 business days",
+    "measure_from": "submitted",
+    "measure_to": "eligibility_determined",
+    "alert_at": "4 business days",
+    "escalate_at": "6 business days"
+  },
+  "approval": {
+    "required_for": ["approved", "denied"],
+    "approvers": ["case_manager", "supervisor"],
+    "approval_criteria": "Eligibility determinations verified"
+  },
+  "validation": {
+    "rules": [
+      {
+        "name": "reviewed_before_determination",
+        "type": "conditional",
+        "condition": "IF determination_date IS NOT NULL THEN reviewed_date IS NOT NULL AND determination_date >= reviewed_date",
+        "message": "Determination date must be on or after reviewed date"
+      },
+      {
+        "name": "letter_sent_after_determination",
+        "type": "conditional",
+        "condition": "IF determination_letter_sent_date IS NOT NULL THEN determination_date IS NOT NULL AND determination_letter_sent_date >= determination_date",
+        "message": "Determination letter cannot be sent before determination is made"
+      },
+      {
+        "name": "application_date_not_future",
+        "type": "conditional",
+        "condition": "application_date <= current_date",
+        "message": "Application date cannot be in the future"
+      }
+    ]
+  },
+  "security": {
+    "roles": [
+      {
+        "role": "front_desk",
+        "permissions": ["read", "create", "update"],
+        "field_restrictions": ["Can set to submitted"]
+      },
+      {
+        "role": "case_manager",
+        "permissions": ["read", "update"],
+        "field_restrictions": ["Can change status through under_review to eligibility_determined"]
+      },
+      {
+        "role": "supervisor",
+        "permissions": ["read", "update", "delete"],
+        "field_restrictions": ["Can approve final determination"]
+      }
+    ]
+  },
+  "automation": {
+    "triggers": [
+      {
+        "event": "status_change",
+        "from": "submitted",
+        "to": "under_review",
+        "action": "send_email",
+        "template": "application_received_confirmation",
+        "recipient": "household.email"
+      },
+      {
+        "event": "status_change",
+        "to": "documents_needed",
+        "action": "send_letter",
+        "template": "documents_needed_letter",
+        "language": "household.preferred_language"
+      },
+      {
+        "event": "status_change",
+        "to": "approved",
+        "action": "send_letter",
+        "template": "approval_letter",
+        "language": "household.preferred_language"
+      },
+      {
+        "event": "status_change",
+        "to": "denied",
+        "action": "send_letter",
+        "template": "denial_letter",
+        "language": "household.preferred_language"
+      },
+      {
+        "event": "sla_approaching",
+        "action": "notify_supervisor",
+        "message": "Application {application_number} approaching SLA deadline"
+      }
+    ]
+  }
+}

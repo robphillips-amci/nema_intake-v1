@@ -1,0 +1,463 @@
+openapi: 3.1.0
+info:
+  title: Household API
+  version: 1.0.0
+  description: Generated API for Household entity
+servers:
+  - url: https://api.example.com/api/v1
+paths:
+  /households:
+    get:
+      summary: List households
+      operationId: listHouseholds
+      tags:
+        - Household
+      parameters:
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/Sort"
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Household"
+                  meta:
+                    type: object
+                    properties:
+                      page:
+                        type: integer
+                      limit:
+                        type: integer
+                      total:
+                        type: integer
+    post:
+      summary: Create Household
+      operationId: createHousehold
+      tags:
+        - Household
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Household"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Household"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+  /households/{id}:
+    get:
+      summary: Get Household
+      operationId: getHousehold
+      tags:
+        - Household
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Household"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    patch:
+      summary: Update Household
+      operationId: updateHousehold
+      tags:
+        - Household
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Household"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Household"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      summary: Delete Household
+      operationId: deleteHousehold
+      tags:
+        - Household
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /households/{id}/transitions/inactive:
+    post:
+      summary: Transition Household to inactive
+      operationId: inactiveHousehold
+      tags:
+        - Household
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Transition successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Household"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /households/{id}/transitions/active:
+    post:
+      summary: Transition Household to active
+      operationId: activeHousehold
+      tags:
+        - Household
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Transition successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Household"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /households/{id}/transitions/archive:
+    post:
+      summary: Transition Household to archived
+      operationId: archiveHousehold
+      tags:
+        - Household
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Transition successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Household"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+components:
+  schemas:
+    BaseEntity:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        deleted_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        version:
+          type: integer
+      required:
+        - id
+        - created_at
+        - updated_at
+        - version
+    AuditableEntity:
+      allOf:
+        - $ref: "#/components/schemas/BaseEntity"
+        - type: object
+          properties:
+            created_by:
+              type: string
+              format: uuid
+            updated_by:
+              type: string
+              format: uuid
+          required:
+            - created_by
+            - updated_by
+    AssignableEntity:
+      type: object
+      properties:
+        assigned_to:
+          type:
+            - string
+            - "null"
+          format: uuid
+        assigned_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        assigned_by:
+          type:
+            - string
+            - "null"
+          format: uuid
+    AuditLogEntry:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        entity:
+          type: string
+        entity_id:
+          type: string
+          format: uuid
+        action:
+          type: string
+          enum:
+            - create
+            - update
+            - delete
+            - state_change
+        changed_by:
+          type: string
+          format: uuid
+        changed_at:
+          type: string
+          format: date-time
+        changes:
+          type: object
+        previous_values:
+          type: object
+        new_values:
+          type: object
+    Household:
+      allOf:
+        - $ref: "#/components/schemas/BaseEntity"
+        - type: object
+          properties:
+            household_number:
+              type: string
+              description: Unique identifier for the household
+            primary_address:
+              type: string
+              description: Current residential address (PII - encrypted)
+            mailing_address:
+              type: string
+              description: Mailing address if different from residential (PII - encrypted)
+            phone_primary:
+              type: string
+            phone_secondary:
+              type: string
+            email:
+              type: string
+            preferred_contact_method:
+              type: string
+              enum:
+                - phone
+                - text
+                - email
+                - mail
+            preferred_language:
+              type: string
+              enum:
+                - english
+                - spanish
+                - other
+            other_language:
+              type: string
+              description: Specify if preferred_language is 'other'
+            household_size:
+              type: integer
+              description: Total number of people living in household
+            total_annual_income:
+              type: string
+              description: Combined annual income from all sources
+            income_verified_date:
+              type: string
+              format: date
+              description: When income was last verified (expires after 6 months)
+            income_verification_expiry:
+              type: string
+              format: date
+            county:
+              type: string
+              description: County of residence for program eligibility
+            homeless:
+              type: boolean
+              description: Currently experiencing homelessness
+            veteran_household:
+              type: boolean
+              description: At least one household member is a veteran
+            receives_snap:
+              type: boolean
+              description: Receives food stamp benefits (SNAP)
+            receives_tanf:
+              type: boolean
+              description: Receives Temporary Assistance for Needy Families
+            receives_ssi:
+              type: boolean
+              description: Receives Supplemental Security Income
+            consent_share_information:
+              type: boolean
+              description: Consent to share information between BRCA programs
+            consent_date:
+              type: string
+              format: date
+            status:
+              type: string
+              enum:
+                - active
+                - inactive
+                - archived
+          required:
+            - household_number
+            - primary_address
+            - phone_primary
+            - preferred_contact_method
+            - preferred_language
+            - household_size
+            - total_annual_income
+            - county
+            - homeless
+            - veteran_household
+            - receives_snap
+            - receives_tanf
+            - receives_ssi
+            - consent_share_information
+            - status
+  responses:
+    BadRequest:
+      description: Bad Request
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              message:
+                type: string
+    NotFound:
+      description: Not Found
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              message:
+                type: string
+    Conflict:
+      description: Conflict - Transition not allowed
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              message:
+                type: string
+              details:
+                type: object
+                properties:
+                  current_state:
+                    type: string
+                  attempted_transition:
+                    type: string
+                  allowed_transitions:
+                    type: array
+                    items:
+                      type: string
+    Forbidden:
+      description: Forbidden - Capability not available
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              message:
+                type: string
+              details:
+                type: object
+                properties:
+                  capability:
+                    type: string
+                  reason:
+                    type: string
+  parameters:
+    Page:
+      name: page
+      in: query
+      schema:
+        type: integer
+        default: 1
+    Limit:
+      name: limit
+      in: query
+      schema:
+        type: integer
+        default: 50
+    Sort:
+      name: sort
+      in: query
+      schema:
+        type: string

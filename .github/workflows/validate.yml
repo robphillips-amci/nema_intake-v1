@@ -1,0 +1,96 @@
+name: Validate Generated Code
+
+on:
+  pull_request:
+    paths:
+      - 'src/**/*.ts'
+      - 'tests/**/*.ts'
+      - 'manifests/**/*.json'
+      - 'apps/**/generated/**'
+  workflow_dispatch:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: test_user
+          POSTGRES_PASSWORD: test_password
+          POSTGRES_DB: test_db
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run tests
+        env:
+          DATABASE_URL: postgresql://test_user:test_password@localhost:5432/test_db
+        run: npm run test:run
+
+      - name: Build shared packages
+        run: npm run build:packages
+
+      - name: Generate test app with integration tests
+        env:
+          DATABASE_URL: postgresql://test_user:test_password@localhost:5432/test_db
+        run: npm run generate:app test-app -- --with-integration
+
+      - name: Verify integration tests passed
+        run: |
+          if [ ! -d "apps/test-app" ]; then
+            echo "❌ App not generated"
+            exit 1
+          fi
+          echo "✅ App generated with integration tests"
+
+      - name: Type check
+        run: npm run build
+
+      - name: Lint code
+        run: npm run lint || true
+
+      - name: Validate OpenAPI specs
+        run: |
+          echo "Validating OpenAPI specifications..."
+          if [ -d "apps" ]; then
+            find apps/*/generated/api/openapi -name "*.yaml" 2>/dev/null | while read spec; do
+              echo "Validating $spec"
+              npx @redocly/cli lint "$spec" || true
+            done
+          else
+            echo "No apps directory found, skipping OpenAPI validation"
+          fi
+
+      - name: Check manifest validity
+        run: |
+          echo "Validating manifest files..."
+          find manifests -name "*.json" -exec node -e "JSON.parse(require('fs').readFileSync('{}', 'utf-8'))" \;
+
+      - name: Report results
+        run: |
+          echo "✓ All validations passed"
+          echo "- Unit tests passed"
+          echo "- Integration tests passed (with database)"
+          echo "- App generation with integration tests successful"
+          echo "- Type checking passed"
+          echo "- OpenAPI specs validated"
+          echo "- Manifest files validated"

@@ -1,0 +1,257 @@
+{
+  "entity": "Household",
+  "namespace": "brca",
+  "version": "1.0",
+  "description": "Central family unit representing all people living together. Serves as the primary entity for eligibility determination and service coordination across all BRCA programs.",
+  "capabilities": [
+    "audit",
+    "lifecycle"
+  ],
+  "fields": [
+    {
+      "name": "household_number",
+      "type": "string",
+      "required": true,
+      "unique": true,
+      "description": "Unique identifier for the household"
+    },
+    {
+      "name": "primary_address",
+      "type": "string",
+      "required": true,
+      "encrypted": true,
+      "description": "Current residential address (PII - encrypted)"
+    },
+    {
+      "name": "mailing_address",
+      "type": "string",
+      "required": false,
+      "encrypted": true,
+      "description": "Mailing address if different from residential (PII - encrypted)"
+    },
+    {
+      "name": "phone_primary",
+      "type": "string",
+      "required": true,
+      "validation": {
+        "pattern": "^\\+?[1-9]\\d{1,14}$"
+      }
+    },
+    {
+      "name": "phone_secondary",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "email",
+      "type": "string",
+      "required": false,
+      "validation": {
+        "pattern": "^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$"
+      }
+    },
+    {
+      "name": "preferred_contact_method",
+      "type": "enum",
+      "required": true,
+      "values": ["phone", "text", "email", "mail"],
+      "default": "phone"
+    },
+    {
+      "name": "preferred_language",
+      "type": "enum",
+      "required": true,
+      "values": ["english", "spanish", "other"],
+      "default": "english"
+    },
+    {
+      "name": "other_language",
+      "type": "string",
+      "required": false,
+      "description": "Specify if preferred_language is 'other'"
+    },
+    {
+      "name": "household_size",
+      "type": "integer",
+      "required": true,
+      "validation": {
+        "min": 1,
+        "max": 20
+      },
+      "description": "Total number of people living in household"
+    },
+    {
+      "name": "total_annual_income",
+      "type": "decimal",
+      "required": true,
+      "validation": {
+        "min": 0
+      },
+      "description": "Combined annual income from all sources"
+    },
+    {
+      "name": "income_verified_date",
+      "type": "date",
+      "required": false,
+      "description": "When income was last verified (expires after 6 months)"
+    },
+    {
+      "name": "income_verification_expiry",
+      "type": "date",
+      "required": false,
+      "computed": "income_verified_date + 6 months"
+    },
+    {
+      "name": "county",
+      "type": "string",
+      "required": true,
+      "description": "County of residence for program eligibility"
+    },
+    {
+      "name": "homeless",
+      "type": "boolean",
+      "required": true,
+      "default": false,
+      "description": "Currently experiencing homelessness"
+    },
+    {
+      "name": "veteran_household",
+      "type": "boolean",
+      "required": true,
+      "default": false,
+      "description": "At least one household member is a veteran"
+    },
+    {
+      "name": "receives_snap",
+      "type": "boolean",
+      "required": true,
+      "default": false,
+      "description": "Receives food stamp benefits (SNAP)"
+    },
+    {
+      "name": "receives_tanf",
+      "type": "boolean",
+      "required": true,
+      "default": false,
+      "description": "Receives Temporary Assistance for Needy Families"
+    },
+    {
+      "name": "receives_ssi",
+      "type": "boolean",
+      "required": true,
+      "default": false,
+      "description": "Receives Supplemental Security Income"
+    },
+    {
+      "name": "consent_share_information",
+      "type": "boolean",
+      "required": true,
+      "default": false,
+      "description": "Consent to share information between BRCA programs"
+    },
+    {
+      "name": "consent_date",
+      "type": "date",
+      "required": false
+    },
+    {
+      "name": "status",
+      "type": "enum",
+      "required": true,
+      "values": ["active", "inactive", "archived"],
+      "default": "active"
+    }
+  ],
+  "relationships": [
+    {
+      "entity": "Person",
+      "type": "one-to-many",
+      "foreignKey": "household_id",
+      "description": "All people living in this household"
+    },
+    {
+      "entity": "Application",
+      "type": "one-to-many",
+      "foreignKey": "household_id",
+      "description": "Applications submitted by this household"
+    },
+    {
+      "entity": "Enrollment",
+      "type": "one-to-many",
+      "foreignKey": "household_id",
+      "description": "Program enrollments for this household"
+    },
+    {
+      "entity": "Document",
+      "type": "one-to-many",
+      "foreignKey": "household_id",
+      "description": "Documents attached to this household"
+    },
+    {
+      "entity": "FamilyCase",
+      "type": "one-to-many",
+      "foreignKey": "household_id",
+      "description": "Family case management records"
+    }
+  ],
+  "lifecycle": {
+    "states": [
+      {
+        "name": "active",
+        "description": "Household is currently receiving or eligible for services"
+      },
+      {
+        "name": "inactive",
+        "description": "Household not currently receiving services but record maintained"
+      },
+      {
+        "name": "archived",
+        "description": "Historical record, household no longer in service area"
+      }
+    ],
+    "transitions": [
+      {
+        "from": "active",
+        "to": "inactive",
+        "condition": "No active enrollments for 12+ months"
+      },
+      {
+        "from": "inactive",
+        "to": "active",
+        "condition": "New application or enrollment"
+      },
+      {
+        "from": "inactive",
+        "to": "archived",
+        "condition": "Moved out of service area or deceased"
+      }
+    ]
+  },
+  "security": {
+    "roles": [
+      {
+        "role": "front_desk",
+        "permissions": ["read", "create"]
+      },
+      {
+        "role": "case_manager",
+        "permissions": ["read", "update", "create"]
+      },
+      {
+        "role": "supervisor",
+        "permissions": ["read", "update", "create", "delete"]
+      },
+      {
+        "role": "director",
+        "permissions": ["read", "update", "create", "delete"]
+      }
+    ],
+    "field_restrictions": [
+      {
+        "field": "total_annual_income",
+        "roles": ["case_manager", "supervisor", "director"],
+        "action": "read"
+      }
+    ]
+  }
+}

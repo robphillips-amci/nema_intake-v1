@@ -1,0 +1,280 @@
+{
+  "entity": "Task",
+  "namespace": "brca",
+  "version": "1.0",
+  "description": "Workflow task for staff. Created automatically by system triggers or manually by staff. Supports SLA tracking and escalation.",
+  "capabilities": [
+    "audit",
+    "lifecycle",
+    "assignment",
+    "sla"
+  ],
+  "fields": [
+    {
+      "name": "task_number",
+      "type": "string",
+      "required": true,
+      "unique": true,
+      "auto_generated": true,
+      "pattern": "TASK-{year}-{sequence}"
+    },
+    {
+      "name": "subject",
+      "type": "string",
+      "required": true,
+      "description": "Brief description of task"
+    },
+    {
+      "name": "description",
+      "type": "text",
+      "required": false,
+      "description": "Detailed instructions or context"
+    },
+    {
+      "name": "task_type",
+      "type": "enum",
+      "required": true,
+      "values": [
+        "follow_up",
+        "documentation",
+        "recertification",
+        "inspection",
+        "home_visit",
+        "appointment_scheduling",
+        "approval_required",
+        "deadline_approaching",
+        "system_generated",
+        "manual"
+      ]
+    },
+    {
+      "name": "priority",
+      "type": "enum",
+      "required": true,
+      "values": ["low", "normal", "high", "urgent"],
+      "default": "normal"
+    },
+    {
+      "name": "status",
+      "type": "enum",
+      "required": true,
+      "values": ["pending", "in_progress", "waiting", "completed", "cancelled"],
+      "default": "pending"
+    },
+    {
+      "name": "created_date",
+      "type": "datetime",
+      "required": true,
+      "default": "current_timestamp"
+    },
+    {
+      "name": "created_by",
+      "type": "string",
+      "required": true,
+      "description": "Staff member or 'system' if auto-generated"
+    },
+    {
+      "name": "due_date",
+      "type": "date",
+      "required": false
+    },
+    {
+      "name": "days_until_due",
+      "type": "integer",
+      "computed": "DATEDIFF(due_date, current_date)",
+      "description": "Negative if overdue"
+    },
+    {
+      "name": "overdue",
+      "type": "boolean",
+      "computed": "due_date < current_date AND status NOT IN ('completed', 'cancelled')"
+    },
+    {
+      "name": "completed_date",
+      "type": "datetime",
+      "required": false
+    },
+    {
+      "name": "completed_by",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "completion_notes",
+      "type": "text",
+      "required": false,
+      "description": "Notes about how task was completed"
+    },
+    {
+      "name": "waiting_reason",
+      "type": "text",
+      "required": false,
+      "description": "Why task is in 'waiting' status"
+    },
+    {
+      "name": "escalated",
+      "type": "boolean",
+      "default": false
+    },
+    {
+      "name": "escalated_to",
+      "type": "string",
+      "required": false,
+      "description": "Supervisor or manager escalated to"
+    },
+    {
+      "name": "escalation_date",
+      "type": "datetime",
+      "required": false
+    }
+  ],
+  "relationships": [
+    {
+      "entity": "Household",
+      "type": "many-to-one",
+      "foreignKey": "household_id",
+      "required": false,
+      "description": "Household this task relates to (if applicable)"
+    },
+    {
+      "entity": "Application",
+      "type": "many-to-one",
+      "foreignKey": "application_id",
+      "required": false
+    },
+    {
+      "entity": "Enrollment",
+      "type": "many-to-one",
+      "foreignKey": "enrollment_id",
+      "required": false
+    },
+    {
+      "entity": "FamilyCase",
+      "type": "many-to-one",
+      "foreignKey": "family_case_id",
+      "required": false
+    },
+    {
+      "entity": "WeatherizationProject",
+      "type": "many-to-one",
+      "foreignKey": "weatherization_project_id",
+      "required": false
+    }
+  ],
+  "lifecycle": {
+    "states": [
+      {
+        "name": "pending",
+        "description": "Task created, not yet started"
+      },
+      {
+        "name": "in_progress",
+        "description": "Staff is working on task"
+      },
+      {
+        "name": "waiting",
+        "description": "Task paused, waiting for external input (family response, document, etc.)"
+      },
+      {
+        "name": "completed",
+        "description": "Task finished"
+      },
+      {
+        "name": "cancelled",
+        "description": "Task no longer needed"
+      }
+    ],
+    "transitions": [
+      {
+        "from": "pending",
+        "to": "in_progress",
+        "condition": "Staff starts working on task"
+      },
+      {
+        "from": "in_progress",
+        "to": "waiting",
+        "condition": "Waiting for external input"
+      },
+      {
+        "from": "waiting",
+        "to": "in_progress",
+        "condition": "Received needed input, resuming work"
+      },
+      {
+        "from": "in_progress",
+        "to": "completed",
+        "condition": "Task finished",
+        "action": "Record completion_date and completion_notes"
+      },
+      {
+        "from": "pending",
+        "to": "cancelled",
+        "condition": "Task no longer relevant"
+      }
+    ]
+  },
+  "assignment": {
+    "assignable_to": ["staff"],
+    "auto_assign_rules": [
+      {
+        "condition": "Task related to household with assigned case manager",
+        "assign_to": "household.case_manager"
+      },
+      {
+        "condition": "Task related to enrollment with assigned worker",
+        "assign_to": "enrollment.assigned_to"
+      }
+    ],
+    "reassign_allowed": true
+  },
+  "sla": {
+    "metrics": [
+      {
+        "name": "task_completion_time",
+        "target": "Due date",
+        "measure_from": "created_date",
+        "measure_to": "completed_date",
+        "alert_at": "due_date - 2 days",
+        "escalate_at": "due_date + 1 day"
+      }
+    ]
+  },
+  "security": {
+    "roles": [
+      {
+        "role": "staff",
+        "permissions": ["read", "update"],
+        "filter": "assigned_to = current_user"
+      },
+      {
+        "role": "supervisor",
+        "permissions": ["read", "update", "create", "delete"],
+        "filter": "assigned_to IN user.team_members OR escalated = true"
+      }
+    ]
+  },
+  "automation": {
+    "triggers": [
+      {
+        "event": "date_approaching",
+        "field": "due_date",
+        "days_before": 2,
+        "action": "send_reminder",
+        "recipient": "assigned_to"
+      },
+      {
+        "event": "computed_field_change",
+        "field": "overdue",
+        "to": true,
+        "action": "escalate_to_supervisor",
+        "escalation_rules": "Automatic escalation for overdue tasks"
+      },
+      {
+        "event": "status_change",
+        "to": "completed",
+        "action": "log_audit",
+        "details": "Task completed by {completed_by} on {completed_date}"
+      }
+    ]
+  }
+}

@@ -1,0 +1,560 @@
+openapi: 3.1.0
+info:
+  title: SurvivorHousehold API
+  version: 1.0.0
+  description: Generated API for SurvivorHousehold entity
+servers:
+  - url: https://api.example.com/api/v1
+paths:
+  /survivorhouseholds:
+    get:
+      summary: List survivorhouseholds
+      operationId: listSurvivorHouseholds
+      tags:
+        - SurvivorHousehold
+      parameters:
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/Sort"
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/SurvivorHousehold"
+                  meta:
+                    type: object
+                    properties:
+                      page:
+                        type: integer
+                      limit:
+                        type: integer
+                      total:
+                        type: integer
+    post:
+      summary: Create SurvivorHousehold
+      operationId: createSurvivorHousehold
+      tags:
+        - SurvivorHousehold
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SurvivorHousehold"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SurvivorHousehold"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+  /survivorhouseholds/{id}:
+    get:
+      summary: Get SurvivorHousehold
+      operationId: getSurvivorHousehold
+      tags:
+        - SurvivorHousehold
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SurvivorHousehold"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    patch:
+      summary: Update SurvivorHousehold
+      operationId: updateSurvivorHousehold
+      tags:
+        - SurvivorHousehold
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SurvivorHousehold"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SurvivorHousehold"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      summary: Delete SurvivorHousehold
+      operationId: deleteSurvivorHousehold
+      tags:
+        - SurvivorHousehold
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /survivorhouseholds/{id}/transitions/submitted:
+    post:
+      summary: Transition SurvivorHousehold to submitted
+      operationId: submittedSurvivorHousehold
+      tags:
+        - SurvivorHousehold
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Transition successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SurvivorHousehold"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /survivorhouseholds/{id}/transitions/in_review:
+    post:
+      summary: Transition SurvivorHousehold to in_review
+      operationId: in_reviewSurvivorHousehold
+      tags:
+        - SurvivorHousehold
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Transition successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SurvivorHousehold"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /survivorhouseholds/{id}/transitions/determined:
+    post:
+      summary: Transition SurvivorHousehold to determined
+      operationId: determinedSurvivorHousehold
+      tags:
+        - SurvivorHousehold
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Transition successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SurvivorHousehold"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /survivorhouseholds/{id}/transitions/close:
+    post:
+      summary: Transition SurvivorHousehold to closed
+      operationId: closeSurvivorHousehold
+      tags:
+        - SurvivorHousehold
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Transition successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SurvivorHousehold"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /survivorhouseholds/{id}/transitions/draft:
+    post:
+      summary: Transition SurvivorHousehold to draft
+      operationId: draftSurvivorHousehold
+      tags:
+        - SurvivorHousehold
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Transition successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SurvivorHousehold"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+components:
+  schemas:
+    BaseEntity:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        deleted_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        version:
+          type: integer
+      required:
+        - id
+        - created_at
+        - updated_at
+        - version
+    AuditableEntity:
+      allOf:
+        - $ref: "#/components/schemas/BaseEntity"
+        - type: object
+          properties:
+            created_by:
+              type: string
+              format: uuid
+            updated_by:
+              type: string
+              format: uuid
+          required:
+            - created_by
+            - updated_by
+    AssignableEntity:
+      type: object
+      properties:
+        assigned_to:
+          type:
+            - string
+            - "null"
+          format: uuid
+        assigned_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        assigned_by:
+          type:
+            - string
+            - "null"
+          format: uuid
+    AuditLogEntry:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        entity:
+          type: string
+        entity_id:
+          type: string
+          format: uuid
+        action:
+          type: string
+          enum:
+            - create
+            - update
+            - delete
+            - state_change
+        changed_by:
+          type: string
+          format: uuid
+        changed_at:
+          type: string
+          format: date-time
+        changes:
+          type: object
+        previous_values:
+          type: object
+        new_values:
+          type: object
+    SurvivorHousehold:
+      allOf:
+        - $ref: "#/components/schemas/BaseEntity"
+        - type: object
+          properties:
+            disaster_event_id:
+              type: string
+              format: uuid
+            household_number:
+              type: string
+              description: Auto-generated household identifier
+            head_survivor_id:
+              type: string
+              format: uuid
+              description: The head of household (primary applicant)
+            household_size:
+              type: integer
+            damaged_address:
+              type: string
+              description: Address of the damaged property
+            damaged_address_county:
+              type: string
+              description: County of the damaged property (for eligibility)
+            damaged_address_state:
+              type: string
+            damaged_address_zip:
+              type: string
+            current_address:
+              type: string
+              description: Where the household is currently staying (if displaced)
+            is_displaced:
+              type: boolean
+              description: Whether household is displaced from their home
+            owns_or_rents:
+              type: string
+              enum:
+                - own
+                - rent
+                - living_with_others
+                - homeless_before_disaster
+            damage_level:
+              type: string
+              enum:
+                - none
+                - minor
+                - major
+                - destroyed
+                - inaccessible
+              description: Level of damage to the home
+            home_habitable:
+              type: boolean
+              description: Whether the home is safe to live in
+            water_damage_height:
+              type: string
+              enum:
+                - none
+                - under_18_inches
+                - over_18_inches
+                - unknown
+              description: Height of water damage inside home (for Red Cross eligibility)
+            pre_disaster_annual_income:
+              type: string
+              description: Total household income before the disaster
+            current_annual_income:
+              type: string
+              description: Current household income (if changed due to disaster)
+            income_verified:
+              type: boolean
+            receives_snap:
+              type: boolean
+              description: Receives SNAP benefits (categorical eligibility)
+            receives_tanf:
+              type: boolean
+              description: Receives TANF benefits (categorical eligibility)
+            receives_ssi:
+              type: boolean
+              description: Receives SSI benefits (categorical eligibility)
+            has_homeowners_insurance:
+              type: boolean
+            has_flood_insurance:
+              type: boolean
+            has_renters_insurance:
+              type: boolean
+            insurance_claim_filed:
+              type: boolean
+            insurance_settlement_amount:
+              type: string
+              description: Amount received from insurance (for DOB calculation)
+            insurance_claim_status:
+              type: string
+              enum:
+                - not_filed
+                - filed_pending
+                - partial_payment
+                - fully_paid
+                - denied
+            personal_property_damaged:
+              type: boolean
+            vehicle_damaged:
+              type: boolean
+            has_disaster_related_death:
+              type: boolean
+              description: Whether a household member died due to the disaster
+            needs_temporary_housing:
+              type: boolean
+            needs_home_repair:
+              type: boolean
+            has_medical_needs:
+              type: boolean
+            has_childcare_needs:
+              type: boolean
+            employment_impacted:
+              type: boolean
+              description: Whether employment was affected by the disaster
+            consent_share_information:
+              type: boolean
+            consent_date:
+              type: string
+              format: date
+            status:
+              type: string
+              enum:
+                - draft
+                - submitted
+                - in_review
+                - determined
+                - closed
+          required:
+            - disaster_event_id
+            - household_number
+            - household_size
+            - damaged_address
+            - damaged_address_county
+            - damaged_address_state
+            - damaged_address_zip
+            - is_displaced
+            - owns_or_rents
+            - damage_level
+            - home_habitable
+            - pre_disaster_annual_income
+            - has_homeowners_insurance
+            - has_flood_insurance
+            - consent_share_information
+            - status
+  responses:
+    BadRequest:
+      description: Bad Request
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              message:
+                type: string
+    NotFound:
+      description: Not Found
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              message:
+                type: string
+    Conflict:
+      description: Conflict - Transition not allowed
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              message:
+                type: string
+              details:
+                type: object
+                properties:
+                  current_state:
+                    type: string
+                  attempted_transition:
+                    type: string
+                  allowed_transitions:
+                    type: array
+                    items:
+                      type: string
+    Forbidden:
+      description: Forbidden - Capability not available
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              message:
+                type: string
+              details:
+                type: object
+                properties:
+                  capability:
+                    type: string
+                  reason:
+                    type: string
+  parameters:
+    Page:
+      name: page
+      in: query
+      schema:
+        type: integer
+        default: 1
+    Limit:
+      name: limit
+      in: query
+      schema:
+        type: integer
+        default: 50
+    Sort:
+      name: sort
+      in: query
+      schema:
+        type: string

@@ -1,0 +1,24 @@
+{
+  "id": "assignment",
+  "name": "assignment",
+  "type": "capability",
+  "description": "Enables assigning records to users or teams",
+  "parameters": [],
+  "fieldsAdded": [
+    {
+      "name": "assigned_to",
+      "type": "user_reference",
+      "description": "User or team assigned to this record"
+    },
+    {
+      "name": "assigned_at",
+      "type": "timestamp",
+      "description": "When the assignment was made"
+    },
+    {
+      "name": "assigned_by",
+      "type": "user_reference",
+      "description": "User who made the assignment"
+    }
+  ]
+}

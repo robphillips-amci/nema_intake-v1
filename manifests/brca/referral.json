@@ -1,0 +1,283 @@
+{
+  "entity": "Referral",
+  "namespace": "brca",
+  "version": "1.0",
+  "description": "Referral to external community organization for services BRCA doesn't provide. Tracks referral outcome and coordination.",
+  "capabilities": [
+    "audit",
+    "lifecycle"
+  ],
+  "fields": [
+    {
+      "name": "referral_number",
+      "type": "string",
+      "required": true,
+      "unique": true,
+      "auto_generated": true,
+      "pattern": "REF-{year}-{sequence}"
+    },
+    {
+      "name": "referral_date",
+      "type": "date",
+      "required": true,
+      "default": "current_date"
+    },
+    {
+      "name": "referred_to_organization",
+      "type": "string",
+      "required": true,
+      "description": "Name of external agency"
+    },
+    {
+      "name": "organization_contact_name",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "organization_phone",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "organization_email",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "service_needed",
+      "type": "string",
+      "required": true,
+      "description": "What service family needs from this organization"
+    },
+    {
+      "name": "service_category",
+      "type": "enum",
+      "required": true,
+      "values": [
+        "mental_health",
+        "domestic_violence",
+        "substance_abuse",
+        "legal_aid",
+        "healthcare",
+        "food_pantry",
+        "clothing",
+        "job_training",
+        "housing",
+        "utility_assistance",
+        "transportation",
+        "disability_services",
+        "other"
+      ]
+    },
+    {
+      "name": "urgency",
+      "type": "enum",
+      "required": true,
+      "values": ["routine", "soon", "urgent", "emergency"],
+      "default": "routine"
+    },
+    {
+      "name": "referral_method",
+      "type": "enum",
+      "required": true,
+      "values": ["phone_call", "email", "fax", "warm_handoff", "letter", "online_form"],
+      "description": "How referral was made"
+    },
+    {
+      "name": "information_shared",
+      "type": "text",
+      "required": false,
+      "description": "What information was shared with partner organization (with consent)"
+    },
+    {
+      "name": "consent_obtained",
+      "type": "boolean",
+      "required": true,
+      "default": false,
+      "description": "Family consented to sharing information"
+    },
+    {
+      "name": "consent_date",
+      "type": "date",
+      "required": false
+    },
+    {
+      "name": "status",
+      "type": "enum",
+      "required": true,
+      "values": [
+        "pending",
+        "contacted_agency",
+        "family_contacted_agency",
+        "appointment_scheduled",
+        "services_received",
+        "declined_by_family",
+        "agency_unable_to_serve",
+        "no_follow_up"
+      ],
+      "default": "pending"
+    },
+    {
+      "name": "family_followed_up",
+      "type": "boolean",
+      "required": false,
+      "description": "Did family contact the agency?"
+    },
+    {
+      "name": "appointment_date",
+      "type": "date",
+      "required": false
+    },
+    {
+      "name": "services_received",
+      "type": "boolean",
+      "required": false,
+      "description": "Did family receive services?"
+    },
+    {
+      "name": "outcome",
+      "type": "text",
+      "required": false,
+      "description": "What happened as a result of referral"
+    },
+    {
+      "name": "follow_up_date",
+      "type": "date",
+      "required": false,
+      "description": "When to check back with family about referral"
+    },
+    {
+      "name": "notes",
+      "type": "text",
+      "required": false
+    }
+  ],
+  "relationships": [
+    {
+      "entity": "Household",
+      "type": "many-to-one",
+      "foreignKey": "household_id",
+      "required": true,
+      "description": "Household being referred"
+    },
+    {
+      "entity": "FamilyCase",
+      "type": "many-to-one",
+      "foreignKey": "family_case_id",
+      "required": false,
+      "description": "Family case management case (if applicable)"
+    },
+    {
+      "entity": "Document",
+      "type": "one-to-many",
+      "foreignKey": "referral_id",
+      "description": "Referral letters, consent forms"
+    }
+  ],
+  "lifecycle": {
+    "states": [
+      {
+        "name": "pending",
+        "description": "Referral created, not yet acted upon"
+      },
+      {
+        "name": "contacted_agency",
+        "description": "BRCA staff contacted partner agency"
+      },
+      {
+        "name": "family_contacted_agency",
+        "description": "Family made contact with agency"
+      },
+      {
+        "name": "appointment_scheduled",
+        "description": "Family has appointment set"
+      },
+      {
+        "name": "services_received",
+        "description": "Family received services from partner agency"
+      },
+      {
+        "name": "declined_by_family",
+        "description": "Family chose not to pursue referral"
+      },
+      {
+        "name": "agency_unable_to_serve",
+        "description": "Partner agency couldn't help (waitlist, eligibility, capacity)"
+      },
+      {
+        "name": "no_follow_up",
+        "description": "Unable to reach family to follow up"
+      }
+    ],
+    "transitions": [
+      {
+        "from": "pending",
+        "to": "contacted_agency",
+        "condition": "Staff made warm handoff or sent referral"
+      },
+      {
+        "from": "pending",
+        "to": "family_contacted_agency",
+        "condition": "Family self-referred using info provided"
+      },
+      {
+        "from": "contacted_agency",
+        "to": "appointment_scheduled",
+        "condition": "appointment_date IS NOT NULL"
+      },
+      {
+        "from": "family_contacted_agency",
+        "to": "appointment_scheduled",
+        "condition": "appointment_date IS NOT NULL"
+      },
+      {
+        "from": "appointment_scheduled",
+        "to": "services_received",
+        "condition": "services_received = true"
+      },
+      {
+        "from": "appointment_scheduled",
+        "to": "agency_unable_to_serve",
+        "condition": "Agency unable to help after assessment"
+      }
+    ]
+  },
+  "security": {
+    "roles": [
+      {
+        "role": "case_manager",
+        "permissions": ["read", "create", "update"],
+        "filter": "household.assigned_to = current_user"
+      },
+      {
+        "role": "supervisor",
+        "permissions": ["read", "update", "delete"]
+      }
+    ]
+  },
+  "automation": {
+    "triggers": [
+      {
+        "event": "date_approaching",
+        "field": "follow_up_date",
+        "days_before": 1,
+        "action": "create_task",
+        "task": {
+          "subject": "Follow up on referral to {referred_to_organization}",
+          "assigned_to": "household.case_manager"
+        }
+      },
+      {
+        "event": "status_change",
+        "to": "agency_unable_to_serve",
+        "action": "notify",
+        "recipient": "case_manager",
+        "message": "Referral to {referred_to_organization} unsuccessful. May need alternative resources."
+      }
+    ]
+  },
+  "reporting": {
+    "csbg_tracking": true,
+    "aggregation_fields": ["service_category", "referred_to_organization", "status"]
+  }
+}

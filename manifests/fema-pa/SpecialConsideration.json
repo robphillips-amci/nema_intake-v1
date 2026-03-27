@@ -1,0 +1,68 @@
+{
+  "entity": "SpecialConsideration",
+  "namespace": "fema-pa",
+  "version": "1.0.0",
+  "description": "Auto-generated compliance flags for insurance, floodplain, historic property, environmental, and procurement requirements",
+  "fields": [
+    {
+      "name": "project_worksheet_id",
+      "type": "reference",
+      "references": "ProjectWorksheet",
+      "required": true,
+      "description": "Project Worksheet being flagged"
+    },
+    {
+      "name": "consideration_type",
+      "type": "enum",
+      "values": ["insurance", "floodplain", "historic_property", "environmental", "procurement"],
+      "required": true,
+      "description": "Type of special consideration"
+    },
+    {
+      "name": "status",
+      "type": "enum",
+      "values": ["flagged", "under_review", "cleared", "requires_action"],
+      "required": true,
+      "default": "flagged",
+      "description": "Current status of this consideration"
+    },
+    {
+      "name": "description",
+      "type": "text",
+      "required": true,
+      "description": "Description of the issue or requirement"
+    },
+    {
+      "name": "required_action",
+      "type": "text",
+      "description": "Action required to clear this consideration"
+    },
+    {
+      "name": "auto_generated",
+      "type": "boolean",
+      "default": true,
+      "description": "Whether this was auto-generated based on facility data"
+    }
+  ],
+  "capabilities": [
+    {
+      "capability": "audit",
+      "binding": "always"
+    },
+    {
+      "capability": "lifecycle",
+      "binding": "always"
+    }
+  ],
+  "lifecycle": {
+    "states": ["flagged", "under_review", "cleared", "requires_action"],
+    "initial": "flagged",
+    "transitions": [
+      { "from": "flagged", "to": "under_review" },
+      { "from": "under_review", "to": "cleared" },
+      { "from": "under_review", "to": "requires_action" },
+      { "from": "requires_action", "to": "under_review" },
+      { "from": "requires_action", "to": "cleared" }
+    ]
+  }
+}

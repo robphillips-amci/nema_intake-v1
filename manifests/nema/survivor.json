@@ -1,0 +1,180 @@
+{
+  "entity": "Survivor",
+  "namespace": "nema",
+  "version": "1.0",
+  "description": "Individual disaster survivor applying for assistance. Contains PII that must be encrypted.",
+  "capabilities": [
+    "audit"
+  ],
+  "fields": [
+    {
+      "name": "disaster_event_id",
+      "type": "reference",
+      "references": "DisasterEvent",
+      "required": true,
+      "description": "The disaster this survivor is affected by"
+    },
+    {
+      "name": "survivor_household_id",
+      "type": "reference",
+      "references": "SurvivorHousehold",
+      "required": false,
+      "description": "The household this survivor belongs to"
+    },
+    {
+      "name": "first_name",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "middle_name",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "last_name",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "date_of_birth",
+      "type": "date",
+      "required": true
+    },
+    {
+      "name": "ssn_last4",
+      "type": "string",
+      "required": false,
+      "encrypted": true,
+      "description": "Last 4 digits of SSN for DOB tracking (encrypted)"
+    },
+    {
+      "name": "has_full_ssn",
+      "type": "boolean",
+      "required": false,
+      "default": false,
+      "description": "Whether survivor has a full SSN (for FEMA eligibility)"
+    },
+    {
+      "name": "citizenship_status",
+      "type": "enum",
+      "required": false,
+      "values": [
+        "us_citizen",
+        "permanent_resident",
+        "qualified_alien",
+        "other",
+        "decline_to_answer"
+      ],
+      "description": "Immigration status for federal program eligibility"
+    },
+    {
+      "name": "phone_primary",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "phone_secondary",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "email",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "preferred_contact",
+      "type": "enum",
+      "required": true,
+      "values": ["phone", "text", "email"],
+      "default": "phone"
+    },
+    {
+      "name": "preferred_language",
+      "type": "enum",
+      "required": true,
+      "values": ["english", "spanish", "other"],
+      "default": "english"
+    },
+    {
+      "name": "other_language",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "is_head_of_household",
+      "type": "boolean",
+      "required": true,
+      "default": false
+    },
+    {
+      "name": "relationship_to_head",
+      "type": "enum",
+      "required": false,
+      "values": ["self", "spouse", "child", "parent", "grandparent", "sibling", "other"],
+      "description": "Relationship to the head of household"
+    },
+    {
+      "name": "has_disability",
+      "type": "boolean",
+      "required": false,
+      "default": false
+    },
+    {
+      "name": "requires_accessibility",
+      "type": "boolean",
+      "required": false,
+      "default": false,
+      "description": "Needs accessibility accommodations (wheelchair, visual aids, etc.)"
+    },
+    {
+      "name": "is_veteran",
+      "type": "boolean",
+      "required": false,
+      "default": false
+    },
+    {
+      "name": "is_active_military",
+      "type": "boolean",
+      "required": false,
+      "default": false
+    }
+  ],
+  "relationships": [
+    {
+      "entity": "DisasterEvent",
+      "type": "many-to-one",
+      "foreignKey": "disaster_event_id"
+    },
+    {
+      "entity": "SurvivorHousehold",
+      "type": "many-to-one",
+      "foreignKey": "survivor_household_id"
+    },
+    {
+      "entity": "EligibilityDetermination",
+      "type": "one-to-many",
+      "foreignKey": "survivor_id",
+      "description": "Individual eligibility determinations"
+    }
+  ],
+  "security": {
+    "pii_fields": ["ssn_last4", "date_of_birth", "phone_primary", "email"],
+    "roles": [
+      {
+        "role": "survivor",
+        "permissions": ["read", "update"],
+        "condition": "self_only"
+      },
+      {
+        "role": "case_manager",
+        "permissions": ["read", "update", "create"]
+      },
+      {
+        "role": "admin",
+        "permissions": ["read", "update", "create", "delete"]
+      }
+    ]
+  }
+}

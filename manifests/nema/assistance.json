@@ -1,0 +1,206 @@
+{
+  "entity": "Assistance",
+  "namespace": "nema",
+  "version": "1.0",
+  "description": "Tracks actual assistance received by survivors for Duplication of Benefits compliance.",
+  "capabilities": [
+    "audit"
+  ],
+  "fields": [
+    {
+      "name": "disaster_event_id",
+      "type": "reference",
+      "references": "DisasterEvent",
+      "required": true
+    },
+    {
+      "name": "survivor_household_id",
+      "type": "reference",
+      "references": "SurvivorHousehold",
+      "required": true
+    },
+    {
+      "name": "program_id",
+      "type": "reference",
+      "references": "Program",
+      "required": true
+    },
+    {
+      "name": "eligibility_determination_id",
+      "type": "reference",
+      "references": "EligibilityDetermination",
+      "required": false,
+      "description": "The determination that led to this assistance"
+    },
+    {
+      "name": "assistance_number",
+      "type": "string",
+      "required": true,
+      "unique": true,
+      "auto_generated": true,
+      "pattern": "AST-{year}-{sequence}"
+    },
+    {
+      "name": "external_reference",
+      "type": "string",
+      "required": false,
+      "description": "External reference number (FEMA application #, SBA loan #)"
+    },
+    {
+      "name": "status",
+      "type": "enum",
+      "required": true,
+      "values": [
+        "referred",
+        "applied",
+        "approved",
+        "pending",
+        "denied",
+        "partially_received",
+        "fully_received",
+        "returned"
+      ],
+      "default": "referred"
+    },
+    {
+      "name": "assistance_type",
+      "type": "enum",
+      "required": true,
+      "values": [
+        "housing_repair",
+        "housing_replacement",
+        "rental_assistance",
+        "personal_property",
+        "transportation",
+        "medical_dental",
+        "funeral",
+        "childcare",
+        "other_needs",
+        "loan",
+        "grant",
+        "services"
+      ]
+    },
+    {
+      "name": "amount_approved",
+      "type": "decimal",
+      "required": false,
+      "description": "Approved amount"
+    },
+    {
+      "name": "amount_received",
+      "type": "decimal",
+      "required": false,
+      "description": "Amount actually received"
+    },
+    {
+      "name": "approval_date",
+      "type": "date",
+      "required": false
+    },
+    {
+      "name": "received_date",
+      "type": "date",
+      "required": false
+    },
+    {
+      "name": "denial_reason",
+      "type": "text",
+      "required": false
+    },
+    {
+      "name": "dob_category",
+      "type": "enum",
+      "required": true,
+      "values": ["fema_ihp", "insurance", "sba", "other_federal", "state", "nonprofit", "exempt"],
+      "description": "Category for Duplication of Benefits calculation"
+    },
+    {
+      "name": "dob_purpose",
+      "type": "enum",
+      "required": true,
+      "values": ["housing", "personal_property", "other_needs"],
+      "description": "Purpose category for DOB matching"
+    },
+    {
+      "name": "is_loan",
+      "type": "boolean",
+      "required": true,
+      "default": false,
+      "description": "Whether this is a loan (vs. grant)"
+    },
+    {
+      "name": "loan_terms",
+      "type": "json",
+      "required": false,
+      "description": "Loan details if is_loan=true (interest rate, term, etc.)"
+    },
+    {
+      "name": "notes",
+      "type": "text",
+      "required": false
+    },
+    {
+      "name": "source",
+      "type": "enum",
+      "required": true,
+      "values": ["self_reported", "system_generated", "staff_entered", "api_import"],
+      "default": "system_generated"
+    },
+    {
+      "name": "verified",
+      "type": "boolean",
+      "required": false,
+      "default": false
+    },
+    {
+      "name": "verified_by",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "verified_date",
+      "type": "date",
+      "required": false
+    }
+  ],
+  "relationships": [
+    {
+      "entity": "DisasterEvent",
+      "type": "many-to-one",
+      "foreignKey": "disaster_event_id"
+    },
+    {
+      "entity": "SurvivorHousehold",
+      "type": "many-to-one",
+      "foreignKey": "survivor_household_id"
+    },
+    {
+      "entity": "Program",
+      "type": "many-to-one",
+      "foreignKey": "program_id"
+    },
+    {
+      "entity": "EligibilityDetermination",
+      "type": "many-to-one",
+      "foreignKey": "eligibility_determination_id"
+    }
+  ],
+  "security": {
+    "roles": [
+      {
+        "role": "survivor",
+        "permissions": ["read", "create"],
+        "condition": "own_household"
+      },
+      {
+        "role": "case_manager",
+        "permissions": ["read", "update", "create"]
+      },
+      {
+        "role": "admin",
+        "permissions": ["read", "update", "create", "delete"]
+      }
+    ]
+  }
+}

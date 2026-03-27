@@ -1,0 +1,44 @@
+{
+  "id": "approval",
+  "name": "approval",
+  "type": "capability",
+  "description": "Adds approval workflow with configurable rules",
+  "parameters": [
+    {
+      "name": "approver_roles",
+      "type": "array",
+      "required": true,
+      "description": "List of roles that can approve (e.g., ['manager', 'director'])"
+    },
+    {
+      "name": "blocked_states",
+      "type": "array",
+      "required": false,
+      "description": "Lifecycle states blocked until approval"
+    }
+  ],
+  "fieldsAdded": [
+    {
+      "name": "approval_state",
+      "type": "enum",
+      "values": ["none", "pending", "approved", "rejected"],
+      "default": "none",
+      "description": "Current approval status"
+    },
+    {
+      "name": "approved_by",
+      "type": "user_reference",
+      "description": "User who approved the record"
+    },
+    {
+      "name": "approved_at",
+      "type": "timestamp",
+      "description": "When the approval was granted"
+    },
+    {
+      "name": "rejection_reason",
+      "type": "text",
+      "description": "Reason for rejection if applicable"
+    }
+  ]
+}

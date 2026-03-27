@@ -1,0 +1,109 @@
+{
+  "entity": "MutualAidAgreement",
+  "namespace": "fema-pa",
+  "version": "1.0.0",
+  "description": "Executed mutual aid agreements for EMAC and state/regional deployments with cost reimbursement terms",
+  "fields": [
+    {
+      "name": "agreement_type",
+      "type": "enum",
+      "values": ["emac", "state_compact", "regional", "local"],
+      "required": true,
+      "description": "Type of mutual aid agreement"
+    },
+    {
+      "name": "agreement_name",
+      "type": "string",
+      "required": true,
+      "description": "Agreement name or title"
+    },
+    {
+      "name": "parties",
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "required": true,
+      "description": "Jurisdictions or entities that are parties to the agreement"
+    },
+    {
+      "name": "effective_date",
+      "type": "date",
+      "required": true,
+      "description": "Date agreement became effective"
+    },
+    {
+      "name": "expiration_date",
+      "type": "date",
+      "description": "Date agreement expires (if applicable)"
+    },
+    {
+      "name": "agreement_document",
+      "type": "string",
+      "required": true,
+      "description": "File reference to executed agreement document"
+    },
+    {
+      "name": "cost_reimbursement_terms",
+      "type": "text",
+      "description": "Cost reimbursement terms from agreement"
+    },
+    {
+      "name": "resource_types_covered",
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "NIMS resource type IDs covered by agreement"
+    },
+    {
+      "name": "notification_requirements",
+      "type": "text",
+      "description": "Notification requirements for activation"
+    },
+    {
+      "name": "insurance_liability_terms",
+      "type": "text",
+      "description": "Insurance and liability provisions"
+    },
+    {
+      "name": "primary_contact_name",
+      "type": "string",
+      "required": true,
+      "description": "Primary contact person"
+    },
+    {
+      "name": "primary_contact_email",
+      "type": "string",
+      "required": true,
+      "description": "Primary contact email"
+    },
+    {
+      "name": "primary_contact_phone",
+      "type": "string",
+      "required": true,
+      "description": "Primary contact phone number"
+    }
+  ],
+  "capabilities": [
+    {
+      "capability": "audit",
+      "binding": "always"
+    },
+    {
+      "capability": "lifecycle",
+      "binding": "always"
+    }
+  ],
+  "lifecycle": {
+    "states": ["draft", "executed", "active", "expired", "terminated"],
+    "initial": "draft",
+    "transitions": [
+      { "from": "draft", "to": "executed" },
+      { "from": "executed", "to": "active" },
+      { "from": "active", "to": "expired" },
+      { "from": "active", "to": "terminated" },
+      { "from": "executed", "to": "terminated" }
+    ]
+  }
+}

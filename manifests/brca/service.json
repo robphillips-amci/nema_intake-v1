@@ -1,0 +1,173 @@
+{
+  "entity": "Service",
+  "namespace": "brca",
+  "version": "1.0",
+  "description": "Individual service provided to household or person. Tracks what service, when delivered, by whom, and outcome. Supports CSBG and ROMA reporting.",
+  "capabilities": [
+    "audit"
+  ],
+  "fields": [
+    {
+      "name": "service_number",
+      "type": "string",
+      "required": true,
+      "unique": true,
+      "auto_generated": true,
+      "pattern": "SVC-{year}-{sequence}"
+    },
+    {
+      "name": "service_category",
+      "type": "enum",
+      "required": true,
+      "values": [
+        "emergency_assistance",
+        "employment_services",
+        "education_services",
+        "income_management",
+        "housing_services",
+        "health_services",
+        "nutrition_services",
+        "childcare_services",
+        "senior_services",
+        "transportation",
+        "legal_services",
+        "crisis_intervention",
+        "other"
+      ]
+    },
+    {
+      "name": "service_type",
+      "type": "string",
+      "required": true,
+      "description": "Specific service within category (e.g., 'Rent assistance', 'Job training', 'Home-delivered meals')"
+    },
+    {
+      "name": "service_date",
+      "type": "date",
+      "required": true,
+      "description": "When service was provided"
+    },
+    {
+      "name": "quantity",
+      "type": "decimal",
+      "required": false,
+      "description": "Amount of service (hours, meals, dollars, etc.)"
+    },
+    {
+      "name": "unit",
+      "type": "string",
+      "required": false,
+      "description": "Unit of measurement (hours, meals, dollars, sessions, etc.)"
+    },
+    {
+      "name": "dollar_value",
+      "type": "decimal",
+      "required": false,
+      "description": "Financial value of service provided"
+    },
+    {
+      "name": "funding_source",
+      "type": "enum",
+      "required": true,
+      "values": [
+        "csbg",
+        "liheap_energy_assistance",
+        "liheap_weatherization",
+        "head_start",
+        "older_americans_act",
+        "cdbg",
+        "other_federal",
+        "state",
+        "local",
+        "private_donation"
+      ]
+    },
+    {
+      "name": "provided_by",
+      "type": "string",
+      "required": true,
+      "description": "Staff member or volunteer who provided service"
+    },
+    {
+      "name": "location",
+      "type": "enum",
+      "values": ["office", "home_visit", "community_site", "phone", "online", "other"],
+      "required": false
+    },
+    {
+      "name": "description",
+      "type": "text",
+      "required": false,
+      "description": "Details about service provided"
+    },
+    {
+      "name": "outcome",
+      "type": "text",
+      "required": false,
+      "description": "Result or impact of service"
+    },
+    {
+      "name": "follow_up_needed",
+      "type": "boolean",
+      "default": false
+    },
+    {
+      "name": "follow_up_date",
+      "type": "date",
+      "required": false
+    }
+  ],
+  "relationships": [
+    {
+      "entity": "Household",
+      "type": "many-to-one",
+      "foreignKey": "household_id",
+      "required": true,
+      "description": "Household receiving service"
+    },
+    {
+      "entity": "Person",
+      "type": "many-to-one",
+      "foreignKey": "person_id",
+      "required": false,
+      "description": "Specific person receiving service (if applicable)"
+    },
+    {
+      "entity": "FamilyCase",
+      "type": "many-to-one",
+      "foreignKey": "family_case_id",
+      "required": false,
+      "description": "Family case management case this service is part of"
+    },
+    {
+      "entity": "Enrollment",
+      "type": "many-to-one",
+      "foreignKey": "enrollment_id",
+      "required": false,
+      "description": "Program enrollment this service relates to"
+    }
+  ],
+  "security": {
+    "roles": [
+      {
+        "role": "case_manager",
+        "permissions": ["read", "create", "update"],
+        "filter": "household.assigned_to = current_user"
+      },
+      {
+        "role": "program_staff",
+        "permissions": ["read", "create"],
+        "filter": "provided_by = current_user"
+      },
+      {
+        "role": "supervisor",
+        "permissions": ["read", "update", "delete"]
+      }
+    ]
+  },
+  "reporting": {
+    "csbg_tracking": true,
+    "roma_tracking": true,
+    "aggregation_fields": ["service_category", "service_type", "funding_source", "service_date"]
+  }
+}

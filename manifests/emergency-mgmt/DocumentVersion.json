@@ -1,0 +1,38 @@
+{
+  "entity": "DocumentVersion",
+  "namespace": "emergency",
+  "version": "1.0.0",
+  "description": "Immutable version records for Document entities",
+  "fields": [
+    {
+      "name": "document_ref",
+      "type": "reference",
+      "target": "Document",
+      "description": "Reference to parent Document",
+      "required": true
+    },
+    {
+      "name": "version_number",
+      "type": "integer",
+      "description": "Version number for this Document",
+      "required": true
+    },
+    {
+      "name": "content",
+      "type": "text",
+      "description": "Document content at this version",
+      "required": true
+    },
+    {
+      "name": "change_summary",
+      "type": "text",
+      "description": "Summary of changes in this version"
+    }
+  ],
+  "capabilities": [
+    {
+      "capability": "audit",
+      "binding": "always"
+    }
+  ]
+}

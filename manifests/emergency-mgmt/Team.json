@@ -1,0 +1,67 @@
+{
+  "entity": "Team",
+  "namespace": "emergency",
+  "version": "1.0.0",
+  "description": "Emergency response teams including fire, medical, rescue, hazmat, and command teams",
+  "fields": [
+    {
+      "name": "name",
+      "type": "string",
+      "required": true,
+      "description": "Team name"
+    },
+    {
+      "name": "type",
+      "type": "enum",
+      "required": true,
+      "values": ["fire", "medical", "rescue", "hazmat", "command"],
+      "description": "Type of emergency response team"
+    },
+    {
+      "name": "leader_ref",
+      "type": "reference",
+      "required": false,
+      "references": "Responder",
+      "description": "Reference to the team leader (Responder entity)"
+    },
+    {
+      "name": "member_count",
+      "type": "integer",
+      "required": false,
+      "description": "Current number of team members"
+    },
+    {
+      "name": "location_ref",
+      "type": "reference",
+      "required": false,
+      "references": "Location",
+      "description": "Reference to team's current location"
+    }
+  ],
+  "capabilities": [
+    {
+      "capability": "audit",
+      "binding": "always"
+    },
+    {
+      "capability": "assignment",
+      "binding": "always"
+    }
+  ],
+  "lifecycle": {
+    "states": ["active", "inactive"],
+    "initial": "active",
+    "transitions": [
+      {
+        "from": "active",
+        "to": "inactive",
+        "on": "deactivate"
+      },
+      {
+        "from": "inactive",
+        "to": "active",
+        "on": "activate"
+      }
+    ]
+  }
+}

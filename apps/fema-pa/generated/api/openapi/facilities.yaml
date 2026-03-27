@@ -1,0 +1,487 @@
+openapi: 3.1.0
+info:
+  title: Facility API
+  version: 1.0.0
+  description: Generated API for Facility entity
+servers:
+  - url: https://api.example.com/api/v1
+paths:
+  /facilities:
+    get:
+      summary: List facilities
+      operationId: listFacilitys
+      tags:
+        - Facility
+      parameters:
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/Sort"
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Facility"
+                  meta:
+                    type: object
+                    properties:
+                      page:
+                        type: integer
+                      limit:
+                        type: integer
+                      total:
+                        type: integer
+    post:
+      summary: Create Facility
+      operationId: createFacility
+      tags:
+        - Facility
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Facility"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Facility"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+  /facilities/{id}:
+    get:
+      summary: Get Facility
+      operationId: getFacility
+      tags:
+        - Facility
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Facility"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    patch:
+      summary: Update Facility
+      operationId: updateFacility
+      tags:
+        - Facility
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Facility"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Facility"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      summary: Delete Facility
+      operationId: deleteFacility
+      tags:
+        - Facility
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /facilities/{id}/transitions/damaged:
+    post:
+      summary: Transition Facility to damaged
+      operationId: damagedFacility
+      tags:
+        - Facility
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Transition successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Facility"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /facilities/{id}/transitions/under_repair:
+    post:
+      summary: Transition Facility to under_repair
+      operationId: under_repairFacility
+      tags:
+        - Facility
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Transition successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Facility"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /facilities/{id}/transitions/active:
+    post:
+      summary: Transition Facility to active
+      operationId: activeFacility
+      tags:
+        - Facility
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Transition successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Facility"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /facilities/{id}/transitions/demolished:
+    post:
+      summary: Transition Facility to demolished
+      operationId: demolishedFacility
+      tags:
+        - Facility
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Transition successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Facility"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /facilities/{id}/audit:
+    get:
+      summary: Get Facility audit trail
+      operationId: getFacilityAudit
+      tags:
+        - Facility
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Audit trail
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AuditLogEntry"
+components:
+  schemas:
+    BaseEntity:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        deleted_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        version:
+          type: integer
+      required:
+        - id
+        - created_at
+        - updated_at
+        - version
+    AuditableEntity:
+      allOf:
+        - $ref: "#/components/schemas/BaseEntity"
+        - type: object
+          properties:
+            created_by:
+              type: string
+              format: uuid
+            updated_by:
+              type: string
+              format: uuid
+          required:
+            - created_by
+            - updated_by
+    AssignableEntity:
+      type: object
+      properties:
+        assigned_to:
+          type:
+            - string
+            - "null"
+          format: uuid
+        assigned_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        assigned_by:
+          type:
+            - string
+            - "null"
+          format: uuid
+    AuditLogEntry:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        entity:
+          type: string
+        entity_id:
+          type: string
+          format: uuid
+        action:
+          type: string
+          enum:
+            - create
+            - update
+            - delete
+            - state_change
+        changed_by:
+          type: string
+          format: uuid
+        changed_at:
+          type: string
+          format: date-time
+        changes:
+          type: object
+        previous_values:
+          type: object
+        new_values:
+          type: object
+    Facility:
+      allOf:
+        - $ref: "#/components/schemas/AuditableEntity"
+        - type: object
+          properties:
+            facility_id:
+              type: string
+              description: Unique facility identifier
+            facility_name:
+              type: string
+              description: Facility name
+            address:
+              type: string
+              description: Street address
+            gps_coordinates:
+              type: string
+              description: GPS coordinates for geo-validation and API lookups (lat/lng)
+            year_built:
+              type: integer
+              description: Year facility was built (triggers historic property review if ≥45
+                years old)
+            facility_type:
+              type: string
+              enum:
+                - building
+                - road
+                - bridge
+                - utility
+                - park
+                - water_system
+                - wastewater
+                - other
+              description: Type of facility
+            replacement_value:
+              type: string
+              description: Estimated replacement value
+            insurance_carrier:
+              type: string
+              description: Insurance company name
+            insurance_coverage_amount:
+              type: string
+              description: Insurance coverage amount
+            has_flood_insurance:
+              type: boolean
+              description: Whether facility has flood insurance
+            flood_zone:
+              type: string
+              description: FEMA flood zone designation (auto-populated from NFHL API)
+            in_sfha:
+              type: boolean
+              description: In Special Flood Hazard Area (auto-populated from NFHL API)
+            historic_register_status:
+              type: string
+              enum:
+                - listed
+                - eligible
+                - not_listed
+                - unknown
+              description: National Register of Historic Places status (auto-populated)
+            historic_register_id:
+              type: string
+              description: NRIS reference number if listed on National Register
+            pre_disaster_photos:
+              type: array
+              items:
+                type: string
+              description: Pre-disaster condition photos for damage comparison
+          required:
+            - facility_id
+            - facility_name
+            - address
+            - gps_coordinates
+            - facility_type
+  responses:
+    BadRequest:
+      description: Bad Request
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              message:
+                type: string
+    NotFound:
+      description: Not Found
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              message:
+                type: string
+    Conflict:
+      description: Conflict - Transition not allowed
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              message:
+                type: string
+              details:
+                type: object
+                properties:
+                  current_state:
+                    type: string
+                  attempted_transition:
+                    type: string
+                  allowed_transitions:
+                    type: array
+                    items:
+                      type: string
+    Forbidden:
+      description: Forbidden - Capability not available
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              message:
+                type: string
+              details:
+                type: object
+                properties:
+                  capability:
+                    type: string
+                  reason:
+                    type: string
+  parameters:
+    Page:
+      name: page
+      in: query
+      schema:
+        type: integer
+        default: 1
+    Limit:
+      name: limit
+      in: query
+      schema:
+        type: integer
+        default: 50
+    Sort:
+      name: sort
+      in: query
+      schema:
+        type: string

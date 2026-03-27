@@ -1,0 +1,464 @@
+{
+  "entity": "FamilyCase",
+  "namespace": "brca",
+  "version": "1.0",
+  "description": "CSBG case management for families needing coordinated services across multiple areas. Tracks family goals, services provided, referrals, and outcomes. Supports Results Oriented Management and Accountability (ROMA) framework.",
+  "capabilities": [
+    "audit",
+    "lifecycle",
+    "assignment"
+  ],
+  "fields": [
+    {
+      "name": "case_number",
+      "type": "string",
+      "required": true,
+      "unique": true,
+      "auto_generated": true,
+      "pattern": "CASE-{year}-{sequence}"
+    },
+    {
+      "name": "case_type",
+      "type": "enum",
+      "required": true,
+      "values": [
+        "comprehensive_case_management",
+        "emergency_assistance",
+        "employment_services",
+        "education_support",
+        "housing_counseling",
+        "crisis_intervention"
+      ]
+    },
+    {
+      "name": "open_date",
+      "type": "date",
+      "required": true,
+      "default": "current_date"
+    },
+    {
+      "name": "close_date",
+      "type": "date",
+      "required": false
+    },
+    {
+      "name": "status",
+      "type": "enum",
+      "required": true,
+      "values": ["intake", "active", "inactive", "closed_successful", "closed_unsuccessful", "closed_moved", "closed_unresponsive"],
+      "default": "intake"
+    },
+    {
+      "name": "presenting_needs",
+      "type": "array",
+      "items": {
+        "type": "enum",
+        "values": [
+          "employment",
+          "income_poverty",
+          "housing_homelessness",
+          "emergency_assistance",
+          "nutrition_food",
+          "health_healthcare",
+          "education_literacy",
+          "childcare",
+          "transportation",
+          "legal_assistance",
+          "domestic_violence",
+          "substance_abuse",
+          "mental_health",
+          "disability_services"
+        ]
+      },
+      "description": "Issues family presented with at intake"
+    },
+    {
+      "name": "initial_assessment_date",
+      "type": "date",
+      "required": false
+    },
+    {
+      "name": "initial_assessment_notes",
+      "type": "text",
+      "required": false,
+      "description": "Case manager's initial assessment"
+    },
+    {
+      "name": "family_strengths",
+      "type": "text",
+      "required": false,
+      "description": "Assets and strengths identified"
+    },
+    {
+      "name": "barriers",
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Barriers to self-sufficiency (transportation, childcare, education, language, etc.)"
+    },
+    {
+      "name": "goals",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "roma_domain": {
+            "type": "enum",
+            "values": [
+              "economic_security",
+              "employment",
+              "education",
+              "income_asset_building",
+              "housing",
+              "health_wellbeing"
+            ],
+            "description": "ROMA outcome domain"
+          },
+          "goal_statement": {
+            "type": "text",
+            "description": "What family wants to achieve"
+          },
+          "target_date": {
+            "type": "date"
+          },
+          "action_steps": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "step": {
+                  "type": "text"
+                },
+                "responsible_party": {
+                  "type": "string"
+                },
+                "due_date": {
+                  "type": "date"
+                },
+                "completed": {
+                  "type": "boolean"
+                },
+                "completed_date": {
+                  "type": "date"
+                }
+              }
+            }
+          },
+          "status": {
+            "type": "enum",
+            "values": ["not_started", "in_progress", "achieved", "partially_achieved", "not_achieved", "abandoned"]
+          },
+          "outcome": {
+            "type": "text",
+            "description": "What was accomplished"
+          }
+        }
+      },
+      "description": "Family Partnership Agreement goals"
+    },
+    {
+      "name": "baseline_snapshot",
+      "type": "object",
+      "properties": {
+        "household_income_annual": {
+          "type": "decimal"
+        },
+        "employed_adults": {
+          "type": "integer"
+        },
+        "housing_status": {
+          "type": "enum",
+          "values": ["homeless", "temporary", "renting", "homeowner", "unstable"]
+        },
+        "has_health_insurance": {
+          "type": "boolean"
+        },
+        "receives_snap": {
+          "type": "boolean"
+        },
+        "highest_education_level": {
+          "type": "enum",
+          "values": ["less_than_hs", "hs_diploma_ged", "some_college", "associates", "bachelors", "graduate"]
+        }
+      },
+      "description": "Family status at case opening for outcome measurement"
+    },
+    {
+      "name": "outcomes_achieved",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "roma_domain": {
+            "type": "enum",
+            "values": [
+              "economic_security",
+              "employment",
+              "education",
+              "income_asset_building",
+              "housing",
+              "health_wellbeing"
+            ]
+          },
+          "outcome_type": {
+            "type": "string",
+            "description": "Specific ROMA outcome (e.g., 'Obtained employment', 'Increased income', 'Obtained stable housing')"
+          },
+          "achieved_date": {
+            "type": "date"
+          },
+          "evidence": {
+            "type": "text",
+            "description": "How outcome was verified"
+          }
+        }
+      },
+      "description": "ROMA outcomes achieved during case"
+    },
+    {
+      "name": "last_contact_date",
+      "type": "date",
+      "required": false
+    },
+    {
+      "name": "contact_frequency",
+      "type": "enum",
+      "values": ["weekly", "bi_weekly", "monthly", "quarterly", "as_needed"],
+      "default": "monthly"
+    },
+    {
+      "name": "next_scheduled_contact",
+      "type": "date",
+      "required": false
+    },
+    {
+      "name": "closure_reason",
+      "type": "enum",
+      "values": [
+        "goals_achieved",
+        "moved_out_of_area",
+        "no_longer_eligible",
+        "client_unresponsive",
+        "client_declined_services",
+        "referred_to_other_agency"
+      ],
+      "required": false
+    },
+    {
+      "name": "closure_notes",
+      "type": "text",
+      "required": false
+    },
+    {
+      "name": "follow_up_date",
+      "type": "date",
+      "required": false,
+      "description": "Follow-up contact after case closure to measure sustainability"
+    }
+  ],
+  "relationships": [
+    {
+      "entity": "Household",
+      "type": "many-to-one",
+      "foreignKey": "household_id",
+      "required": true,
+      "description": "Household receiving case management"
+    },
+    {
+      "entity": "Service",
+      "type": "one-to-many",
+      "foreignKey": "case_id",
+      "description": "Services provided during this case"
+    },
+    {
+      "entity": "Referral",
+      "type": "one-to-many",
+      "foreignKey": "case_id",
+      "description": "Referrals made to other agencies"
+    },
+    {
+      "entity": "Document",
+      "type": "one-to-many",
+      "foreignKey": "case_id",
+      "description": "Case notes, assessments, signed agreements"
+    },
+    {
+      "entity": "Task",
+      "type": "one-to-many",
+      "foreignKey": "case_id",
+      "description": "Action items for case manager or family"
+    }
+  ],
+  "lifecycle": {
+    "states": [
+      {
+        "name": "intake",
+        "description": "Initial assessment in progress"
+      },
+      {
+        "name": "active",
+        "description": "Family Partnership Agreement signed, working on goals"
+      },
+      {
+        "name": "inactive",
+        "description": "Temporarily not meeting (family request, seasonal work, etc.)"
+      },
+      {
+        "name": "closed_successful",
+        "description": "Goals achieved, family self-sufficient"
+      },
+      {
+        "name": "closed_unsuccessful",
+        "description": "Case closed, goals not achieved"
+      },
+      {
+        "name": "closed_moved",
+        "description": "Family moved out of service area"
+      },
+      {
+        "name": "closed_unresponsive",
+        "description": "Cannot contact family after multiple attempts"
+      }
+    ],
+    "transitions": [
+      {
+        "from": "intake",
+        "to": "active",
+        "condition": "initial_assessment_date IS NOT NULL AND goals.length > 0"
+      },
+      {
+        "from": "active",
+        "to": "inactive",
+        "condition": "Family requests temporary break"
+      },
+      {
+        "from": "inactive",
+        "to": "active",
+        "condition": "Family ready to resume services"
+      },
+      {
+        "from": "active",
+        "to": "closed_successful",
+        "condition": "All major goals achieved OR family self-sufficient",
+        "action": "Schedule 6-month follow-up"
+      },
+      {
+        "from": "active",
+        "to": "closed_unsuccessful",
+        "condition": "closure_reason IS NOT NULL"
+      },
+      {
+        "from": "active",
+        "to": "closed_moved",
+        "condition": "closure_reason = 'moved_out_of_area'"
+      },
+      {
+        "from": "active",
+        "to": "closed_unresponsive",
+        "condition": "No contact for 90+ days after 3 documented attempts"
+      }
+    ]
+  },
+  "assignment": {
+    "assignable_to": ["case_manager", "family_advocate"],
+    "auto_assign_rules": [
+      {
+        "condition": "New case created",
+        "assign_to": "role:case_manager",
+        "method": "by_county"
+      }
+    ],
+    "max_caseload": {
+      "case_manager": 50,
+      "family_advocate": 30
+    }
+  },
+  "security": {
+    "roles": [
+      {
+        "role": "case_manager",
+        "permissions": ["read", "update", "create"],
+        "filter": "assigned_to = current_user OR household.county = user.county"
+      },
+      {
+        "role": "supervisor",
+        "permissions": ["read", "update", "create", "delete"]
+      },
+      {
+        "role": "director",
+        "permissions": ["read"],
+        "purpose": "Reporting and oversight only"
+      }
+    ]
+  },
+  "validation": {
+    "rules": [
+      {
+        "name": "goals_required_for_active",
+        "type": "conditional",
+        "condition": "IF status = 'active' THEN goals.length >= 1",
+        "message": "Active cases must have at least one goal"
+      },
+      {
+        "name": "closure_reason_required",
+        "type": "conditional",
+        "condition": "IF status LIKE 'closed_%' THEN closure_reason IS NOT NULL",
+        "message": "Closure reason required when closing case"
+      },
+      {
+        "name": "contact_frequency_alert",
+        "type": "warning",
+        "condition": "IF last_contact_date < (current_date - 60 days) THEN alert",
+        "message": "No contact in 60+ days, case may need closure or reactivation"
+      }
+    ]
+  },
+  "automation": {
+    "triggers": [
+      {
+        "event": "status_change",
+        "to": "active",
+        "action": "create_task",
+        "task": {
+          "subject": "Schedule first home visit for case {case_number}",
+          "assigned_to": "case.assigned_case_manager",
+          "due_date": "open_date + 14 days"
+        }
+      },
+      {
+        "event": "date_approaching",
+        "field": "next_scheduled_contact",
+        "days_before": 3,
+        "action": "send_reminder",
+        "recipient": "assigned_case_manager"
+      },
+      {
+        "event": "status_change",
+        "to": "closed_successful",
+        "action": "create_task",
+        "task": {
+          "subject": "Six-month follow-up for case {case_number}",
+          "assigned_to": "case.assigned_case_manager",
+          "due_date": "close_date + 6 months"
+        }
+      },
+      {
+        "event": "field_change",
+        "field": "outcomes_achieved",
+        "action": "log_audit",
+        "details": "ROMA outcome recorded for reporting"
+      }
+    ]
+  },
+  "reporting": {
+    "roma_tracking": true,
+    "required_for_csbg": [
+      "presenting_needs",
+      "goals",
+      "baseline_snapshot",
+      "outcomes_achieved",
+      "closure_reason"
+    ]
+  }
+}

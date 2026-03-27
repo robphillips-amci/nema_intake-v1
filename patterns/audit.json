@@ -1,0 +1,32 @@
+{
+  "id": "audit",
+  "name": "audit",
+  "type": "capability",
+  "description": "Adds audit trail tracking to entities",
+  "parameters": [],
+  "fieldsAdded": [
+    {
+      "name": "created_at",
+      "type": "timestamp",
+      "description": "When the record was created",
+      "required": true
+    },
+    {
+      "name": "updated_at",
+      "type": "timestamp",
+      "description": "When the record was last updated",
+      "required": true
+    },
+    {
+      "name": "created_by",
+      "type": "user_reference",
+      "description": "User who created the record",
+      "required": true
+    },
+    {
+      "name": "updated_by",
+      "type": "user_reference",
+      "description": "User who last updated the record"
+    }
+  ]
+}

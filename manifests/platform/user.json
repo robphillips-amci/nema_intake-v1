@@ -1,0 +1,48 @@
+{
+  "entity": "User",
+  "namespace": "platform",
+  "version": "1.0.0",
+  "description": "Platform user entity for authentication and audit trails",
+  "fields": [
+    {
+      "name": "email",
+      "type": "string",
+      "required": true,
+      "description": "User email address (unique)"
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "required": true,
+      "description": "User full name"
+    },
+    {
+      "name": "external_auth_id",
+      "type": "string",
+      "required": false,
+      "description": "External SSO provider user ID"
+    },
+    {
+      "name": "auth_provider",
+      "type": "string",
+      "required": false,
+      "description": "Authentication provider (dev, authkit, etc.)"
+    },
+    {
+      "name": "roles",
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "required": false,
+      "description": "User roles"
+    },
+    {
+      "name": "is_active",
+      "type": "boolean",
+      "required": true,
+      "description": "Active status"
+    }
+  ],
+  "capabilities": []
+}

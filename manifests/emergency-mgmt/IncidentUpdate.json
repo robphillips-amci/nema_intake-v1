@@ -1,0 +1,41 @@
+{
+  "entity": "IncidentUpdate",
+  "namespace": "emergency",
+  "version": "1.0.0",
+  "description": "Immutable append-only audit trail of incident updates and status changes",
+  "fields": [
+    {
+      "name": "incident_ref",
+      "type": "reference",
+      "reference": "Incident",
+      "description": "Reference to the parent Incident entity",
+      "required": true
+    },
+    {
+      "name": "update_text",
+      "type": "text",
+      "description": "Content of the incident update",
+      "required": true
+    },
+    {
+      "name": "update_type",
+      "type": "enum",
+      "values": ["status_change", "note", "action_taken", "resource_deployed"],
+      "description": "Classification of the update type",
+      "required": true
+    },
+    {
+      "name": "visibility",
+      "type": "enum",
+      "values": ["internal", "public"],
+      "description": "Whether the update is internal-only or visible to the public",
+      "required": true
+    }
+  ],
+  "capabilities": [
+    {
+      "capability": "audit",
+      "binding": "always"
+    }
+  ]
+}

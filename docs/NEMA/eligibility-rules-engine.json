@@ -1,0 +1,915 @@
+{
+  "meta": {
+    "version": "1.0",
+    "description": "Survivor/IA Unified Eligibility Rules Engine - All federal programs plus state program template",
+    "last_updated": "2026-02-17",
+    "notes": "Rules are structured for sequential evaluation. Universal rules gate all programs. Program-specific rules run only if universal rules pass. Each rule returns ELIGIBLE, INELIGIBLE, or NEEDS_INFO."
+  },
+
+  "universal_rules": {
+    "description": "These rules gate ALL programs. If any returns INELIGIBLE, the survivor is ineligible for all federal disaster assistance (though some nonprofit programs like Red Cross have different criteria).",
+    "rules": [
+      {
+        "id": "U-001",
+        "name": "Declared Disaster Area",
+        "description": "Survivor's pre-disaster primary residence must be in a county/area designated for Individual Assistance",
+        "field": "pre_disaster_county",
+        "operator": "IN",
+        "value": "$DECLARED_COUNTIES_IA",
+        "result_if_fail": "INELIGIBLE",
+        "fail_message": "Your county has not been designated for Individual Assistance for this disaster.",
+        "exceptions": ["Red Cross (own geographic determination)", "VOAD programs (vary)", "State programs (may have own declaration)"],
+        "applies_to": ["FEMA_IHP", "SBA_DISASTER_LOAN", "DUA", "DLS", "CCP", "DCM"]
+      },
+      {
+        "id": "U-002",
+        "name": "Primary Residence",
+        "description": "Damaged property must be the applicant's primary residence (not secondary, vacation, or investment property)",
+        "field": "residence_type",
+        "operator": "EQUALS",
+        "value": "PRIMARY",
+        "result_if_fail": "INELIGIBLE",
+        "fail_message": "Disaster assistance is only available for your primary residence.",
+        "applies_to": ["FEMA_IHP", "SBA_HOME_LOAN", "RED_CROSS"]
+      },
+      {
+        "id": "U-003",
+        "name": "Disaster-Caused Damage",
+        "description": "Damage or need must be directly caused by the declared disaster event",
+        "field": "damage_cause",
+        "operator": "EQUALS",
+        "value": "DECLARED_DISASTER",
+        "result_if_fail": "INELIGIBLE",
+        "fail_message": "Assistance is only available for damage caused by the declared disaster.",
+        "applies_to": ["ALL"]
+      },
+      {
+        "id": "U-004",
+        "name": "Citizenship / Immigration Status",
+        "description": "Must be U.S. citizen, non-citizen national, or qualified alien (or parent/guardian of qualifying minor)",
+        "field": "citizenship_status",
+        "operator": "IN",
+        "value": ["US_CITIZEN", "NON_CITIZEN_NATIONAL", "QUALIFIED_ALIEN", "PARENT_OF_QUALIFYING_MINOR"],
+        "result_if_fail": "INELIGIBLE",
+        "fail_message": "Federal disaster assistance requires eligible immigration status. However, you may qualify for Red Cross assistance, Crisis Counseling, or other nonprofit programs regardless of status.",
+        "exceptions": ["Red Cross (no citizenship requirement)", "CCP (no citizenship requirement)", "Some VOAD programs"],
+        "applies_to": ["FEMA_IHP", "SBA_DISASTER_LOAN", "DUA"]
+      },
+      {
+        "id": "U-005",
+        "name": "Identity Verification",
+        "description": "Must have valid Social Security Number for at least one household member",
+        "field": "has_ssn",
+        "operator": "EQUALS",
+        "value": true,
+        "result_if_fail": "INELIGIBLE",
+        "fail_message": "FEMA requires a valid Social Security Number. At least one adult or minor child in your household must have an SSN.",
+        "applies_to": ["FEMA_IHP", "SBA_DISASTER_LOAN"]
+      },
+      {
+        "id": "U-006",
+        "name": "One Application Per Household",
+        "description": "Only one application per household/residence address",
+        "field": "existing_application_at_address",
+        "operator": "EQUALS",
+        "value": false,
+        "result_if_fail": "INELIGIBLE",
+        "fail_message": "An application has already been submitted for this address. Only one application per household is permitted.",
+        "applies_to": ["FEMA_IHP", "RED_CROSS"]
+      },
+      {
+        "id": "U-007",
+        "name": "Application Deadline",
+        "description": "Must apply within 60 days of IA declaration (extensions possible)",
+        "field": "days_since_declaration",
+        "operator": "LESS_THAN_OR_EQUAL",
+        "value": 60,
+        "result_if_fail": "WARN",
+        "fail_message": "The standard 60-day application window has passed. Late applications may be accepted with justification. SBA deadline is also 60 days for physical damage.",
+        "applies_to": ["FEMA_IHP", "SBA_DISASTER_LOAN"]
+      }
+    ]
+  },
+
+  "programs": {
+    "FEMA_IHP_CRITICAL_NEEDS": {
+      "name": "FEMA Critical Needs Assistance",
+      "agency": "FEMA",
+      "type": "GRANT",
+      "description": "Up-front flexible payment for immediate emergency needs (food, water, medication, baby supplies)",
+      "max_award": "VARIABLE_BY_DISASTER",
+      "rules": [
+        {
+          "id": "CNA-001",
+          "name": "Immediate Need Exists",
+          "field": "has_immediate_emergency_needs",
+          "operator": "EQUALS",
+          "value": true,
+          "result_if_fail": "INELIGIBLE"
+        }
+      ],
+      "notes": "This is typically auto-awarded upon registration if the applicant indicates immediate needs. Not reimbursement for lost food/power."
+    },
+
+    "FEMA_IHP_DISPLACEMENT": {
+      "name": "FEMA Displacement Assistance",
+      "agency": "FEMA",
+      "type": "GRANT",
+      "description": "Up-front financial assistance when residence is uninhabitable or inaccessible for short-term accommodations",
+      "max_award": "14_DAYS_HOTEL_AT_STATE_RATE",
+      "rules": [
+        {
+          "id": "DISP-001",
+          "name": "Residence Uninhabitable or Inaccessible",
+          "field": "home_habitability",
+          "operator": "IN",
+          "value": ["UNINHABITABLE", "INACCESSIBLE", "DESTROYED"],
+          "result_if_fail": "INELIGIBLE"
+        }
+      ]
+    },
+
+    "FEMA_IHP_LODGING_REIMBURSEMENT": {
+      "name": "FEMA Lodging Expense Reimbursement",
+      "agency": "FEMA",
+      "type": "GRANT",
+      "description": "Reimburse out-of-pocket hotel/motel costs for displaced survivors",
+      "rules": [
+        {
+          "id": "LER-001",
+          "name": "Displaced from Home",
+          "field": "is_displaced",
+          "operator": "EQUALS",
+          "value": true,
+          "result_if_fail": "INELIGIBLE"
+        },
+        {
+          "id": "LER-002",
+          "name": "Has Lodging Receipts",
+          "field": "has_lodging_receipts",
+          "operator": "EQUALS",
+          "value": true,
+          "result_if_fail": "NEEDS_INFO",
+          "fail_message": "You must submit verifiable lodging receipts (room cost and taxes only, not food/phone/transport)."
+        },
+        {
+          "id": "LER-003",
+          "name": "Did Not Receive Displacement Assistance",
+          "field": "received_displacement_assistance",
+          "operator": "EQUALS",
+          "value": false,
+          "result_if_fail": "INELIGIBLE",
+          "fail_message": "Lodging Reimbursement is only available if you did not receive Displacement Assistance."
+        }
+      ]
+    },
+
+    "FEMA_IHP_RENTAL_INITIAL": {
+      "name": "FEMA Initial Rental Assistance",
+      "agency": "FEMA",
+      "type": "GRANT",
+      "description": "Up to 2 months rent + essential utilities + security deposit while displaced",
+      "max_duration": "2_MONTHS",
+      "rules": [
+        {
+          "id": "RNT-001",
+          "name": "Displaced from Home",
+          "field": "home_habitability",
+          "operator": "IN",
+          "value": ["UNINHABITABLE", "INACCESSIBLE", "DESTROYED"],
+          "result_if_fail": "INELIGIBLE"
+        },
+        {
+          "id": "RNT-002",
+          "name": "Insurance Does Not Cover Full Housing Need",
+          "field": "insurance_covers_temporary_housing",
+          "operator": "NOT_EQUALS",
+          "value": "FULL",
+          "result_if_fail": "INELIGIBLE"
+        }
+      ]
+    },
+
+    "FEMA_IHP_RENTAL_CONTINUED": {
+      "name": "FEMA Continued Temporary Housing Assistance",
+      "agency": "FEMA",
+      "type": "GRANT",
+      "description": "Extended rental assistance beyond initial 2 months, up to 18 months total",
+      "max_duration": "18_MONTHS_TOTAL",
+      "rules": [
+        {
+          "id": "CRNT-001",
+          "name": "Received Initial Rental Assistance",
+          "field": "received_initial_rental",
+          "operator": "EQUALS",
+          "value": true,
+          "result_if_fail": "INELIGIBLE"
+        },
+        {
+          "id": "CRNT-002",
+          "name": "Ongoing Displacement",
+          "field": "still_displaced",
+          "operator": "EQUALS",
+          "value": true,
+          "result_if_fail": "INELIGIBLE"
+        },
+        {
+          "id": "CRNT-003",
+          "name": "Income Consideration",
+          "description": "FEMA considers household income when evaluating continued housing need",
+          "field": "household_income",
+          "operator": "EVALUATED",
+          "value": "FEMA_INCOME_ASSESSMENT",
+          "notes": "Income does not disqualify but is a factor in determining ongoing need"
+        }
+      ]
+    },
+
+    "FEMA_IHP_HOME_REPAIR": {
+      "name": "FEMA Home Repair Assistance",
+      "agency": "FEMA",
+      "type": "GRANT",
+      "description": "Funds to make home safe, sanitary, and functional (not pre-disaster condition)",
+      "max_award": "$43000_APPROX_FY2025_HA_CAP",
+      "rules": [
+        {
+          "id": "REP-001",
+          "name": "Must Be Homeowner",
+          "field": "ownership_status",
+          "operator": "EQUALS",
+          "value": "OWNER",
+          "result_if_fail": "INELIGIBLE",
+          "fail_message": "Home repair assistance is only available to homeowners. Renters may qualify for rental assistance and personal property assistance."
+        },
+        {
+          "id": "REP-002",
+          "name": "Verified Damage via Inspection",
+          "field": "fema_inspection_damage_verified",
+          "operator": "EQUALS",
+          "value": true,
+          "result_if_fail": "NEEDS_INFO",
+          "fail_message": "A FEMA inspection must verify disaster damage to your home."
+        },
+        {
+          "id": "REP-003",
+          "name": "Insurance Does Not Cover Full Repair",
+          "field": "insurance_covers_repair",
+          "operator": "NOT_EQUALS",
+          "value": "FULL",
+          "result_if_fail": "NEEDS_INFO",
+          "fail_message": "If you have insurance, you must file a claim and submit the settlement or denial to FEMA."
+        }
+      ]
+    },
+
+    "FEMA_IHP_HOME_REPLACEMENT": {
+      "name": "FEMA Home Replacement Assistance",
+      "agency": "FEMA",
+      "type": "GRANT",
+      "description": "Assistance toward replacing a destroyed home",
+      "rules": [
+        {
+          "id": "REPL-001",
+          "name": "Must Be Homeowner",
+          "field": "ownership_status",
+          "operator": "EQUALS",
+          "value": "OWNER",
+          "result_if_fail": "INELIGIBLE"
+        },
+        {
+          "id": "REPL-002",
+          "name": "Home Destroyed",
+          "field": "damage_level",
+          "operator": "EQUALS",
+          "value": "DESTROYED",
+          "result_if_fail": "INELIGIBLE"
+        }
+      ]
+    },
+
+    "FEMA_IHP_ACCESSIBILITY": {
+      "name": "FEMA Accessibility Assistance",
+      "agency": "FEMA",
+      "type": "GRANT",
+      "description": "Repairs for accessibility features (ramps, grab bars, paved paths) — NOT subject to HA financial cap",
+      "max_award": "UNCAPPED",
+      "rules": [
+        {
+          "id": "ACC-001",
+          "name": "Must Be Homeowner",
+          "field": "ownership_status",
+          "operator": "EQUALS",
+          "value": "OWNER",
+          "result_if_fail": "INELIGIBLE"
+        },
+        {
+          "id": "ACC-002",
+          "name": "Household Member Has Disability",
+          "field": "household_has_disability",
+          "operator": "EQUALS",
+          "value": true,
+          "result_if_fail": "INELIGIBLE"
+        },
+        {
+          "id": "ACC-003",
+          "name": "Accessibility Feature Damaged or Newly Needed",
+          "field": "accessibility_need_type",
+          "operator": "IN",
+          "value": ["DAMAGED_BY_DISASTER", "NEWLY_NEEDED_DUE_TO_DISASTER", "NEWLY_NEEDED_PRE_EXISTING_DISABILITY"],
+          "result_if_fail": "INELIGIBLE"
+        }
+      ]
+    },
+
+    "FEMA_IHP_PRIVATE_ROAD": {
+      "name": "FEMA Private Road/Bridge/Dock Assistance",
+      "agency": "FEMA",
+      "type": "GRANT",
+      "description": "Repair privately-owned access routes (driveways, roads, bridges) that are sole access to primary residence",
+      "rules": [
+        {
+          "id": "PRD-001",
+          "name": "Must Be Homeowner",
+          "field": "ownership_status",
+          "operator": "EQUALS",
+          "value": "OWNER",
+          "result_if_fail": "INELIGIBLE"
+        },
+        {
+          "id": "PRD-002",
+          "name": "Private Access Route Damaged",
+          "field": "private_access_damaged",
+          "operator": "EQUALS",
+          "value": true,
+          "result_if_fail": "INELIGIBLE"
+        },
+        {
+          "id": "PRD-003",
+          "name": "Is Sole Access to Residence",
+          "field": "is_sole_access",
+          "operator": "EQUALS",
+          "value": true,
+          "result_if_fail": "INELIGIBLE"
+        }
+      ]
+    },
+
+    "FEMA_ONA_PERSONAL_PROPERTY": {
+      "name": "FEMA Personal Property Assistance",
+      "agency": "FEMA",
+      "type": "GRANT",
+      "description": "Repair or replace eligible personal property damaged or destroyed by disaster",
+      "max_award": "$43000_APPROX_FY2025_ONA_CAP",
+      "rules": [
+        {
+          "id": "PP-001",
+          "name": "Personal Property Damaged/Destroyed",
+          "field": "personal_property_damaged",
+          "operator": "EQUALS",
+          "value": true,
+          "result_if_fail": "INELIGIBLE"
+        },
+        {
+          "id": "PP-002",
+          "name": "Insurance Does Not Cover",
+          "field": "insurance_covers_personal_property",
+          "operator": "NOT_EQUALS",
+          "value": "FULL",
+          "result_if_fail": "NEEDS_INFO"
+        }
+      ],
+      "notes": "Eligible items set by state/territory/tribe via ONA Administrative Option Selection Form"
+    },
+
+    "FEMA_ONA_TRANSPORTATION": {
+      "name": "FEMA Transportation Assistance",
+      "agency": "FEMA",
+      "type": "GRANT",
+      "description": "Repair or replace vehicle damaged by disaster",
+      "rules": [
+        {
+          "id": "TRN-001",
+          "name": "Vehicle Damaged by Disaster",
+          "field": "vehicle_damaged",
+          "operator": "EQUALS",
+          "value": true,
+          "result_if_fail": "INELIGIBLE"
+        },
+        {
+          "id": "TRN-002",
+          "name": "Insurance Does Not Cover",
+          "field": "insurance_covers_vehicle",
+          "operator": "NOT_EQUALS",
+          "value": "FULL",
+          "result_if_fail": "NEEDS_INFO"
+        }
+      ],
+      "notes": "Max set by state/territory/tribe"
+    },
+
+    "FEMA_ONA_CHILDCARE": {
+      "name": "FEMA Child Care Assistance",
+      "agency": "FEMA",
+      "type": "GRANT",
+      "description": "One-time payment covering up to 8 weeks of increased child care costs from disaster",
+      "rules": [
+        {
+          "id": "CC-001",
+          "name": "Has Children Requiring Care",
+          "field": "has_children_needing_care",
+          "operator": "EQUALS",
+          "value": true,
+          "result_if_fail": "INELIGIBLE",
+          "notes": "Children 13 and under, or 14-18 with disability"
+        },
+        {
+          "id": "CC-002",
+          "name": "Increased Child Care Burden from Disaster",
+          "field": "childcare_cost_increased",
+          "operator": "EQUALS",
+          "value": true,
+          "result_if_fail": "INELIGIBLE"
+        },
+        {
+          "id": "CC-003",
+          "name": "Income Considered",
+          "field": "household_income",
+          "operator": "EVALUATED",
+          "value": "FEMA_INCOME_ASSESSMENT",
+          "notes": "Income is a factor in determining financial burden"
+        }
+      ]
+    },
+
+    "FEMA_ONA_MEDICAL_DENTAL": {
+      "name": "FEMA Medical/Dental Assistance",
+      "agency": "FEMA",
+      "type": "GRANT",
+      "description": "Disaster-caused medical or dental expenses",
+      "rules": [
+        {
+          "id": "MED-001",
+          "name": "Disaster-Caused Medical/Dental Need",
+          "field": "has_disaster_medical_expenses",
+          "operator": "EQUALS",
+          "value": true,
+          "result_if_fail": "INELIGIBLE"
+        }
+      ]
+    },
+
+    "FEMA_ONA_FUNERAL": {
+      "name": "FEMA Funeral Assistance",
+      "agency": "FEMA",
+      "type": "GRANT",
+      "description": "Funeral expenses for death directly or indirectly caused by disaster",
+      "rules": [
+        {
+          "id": "FUN-001",
+          "name": "Disaster-Related Death in Household",
+          "field": "has_disaster_related_death",
+          "operator": "EQUALS",
+          "value": true,
+          "result_if_fail": "INELIGIBLE"
+        }
+      ]
+    },
+
+    "FEMA_ONA_CLEAN_SANITIZE": {
+      "name": "FEMA Clean and Sanitize Assistance",
+      "agency": "FEMA",
+      "type": "GRANT",
+      "description": "Funds to clean and sanitize home to prevent additional loss and health/safety concerns",
+      "rules": [
+        {
+          "id": "CLN-001",
+          "name": "Home Needs Cleaning/Sanitizing",
+          "field": "home_needs_cleaning",
+          "operator": "EQUALS",
+          "value": true,
+          "result_if_fail": "INELIGIBLE"
+        }
+      ]
+    },
+
+    "FEMA_ONA_MISC_ITEMS": {
+      "name": "FEMA Miscellaneous Items Assistance",
+      "agency": "FEMA",
+      "type": "GRANT",
+      "description": "Reimbursement for eligible recovery items (chainsaw, dehumidifier, air purifier, etc.)",
+      "rules": [
+        {
+          "id": "MISC-001",
+          "name": "Purchased Eligible Recovery Items",
+          "field": "purchased_recovery_items",
+          "operator": "EQUALS",
+          "value": true,
+          "result_if_fail": "INELIGIBLE",
+          "notes": "Eligible items identified by state/territory/tribe"
+        }
+      ]
+    },
+
+    "FEMA_FLOOD_INSURANCE": {
+      "name": "FEMA Group Flood Insurance Policy",
+      "agency": "FEMA",
+      "type": "INSURANCE_PURCHASE",
+      "description": "FEMA purchases 3-year flood insurance policy on applicant's behalf ($2,400 premium)",
+      "rules": [
+        {
+          "id": "FI-001",
+          "name": "Required to Maintain Flood Insurance",
+          "field": "flood_insurance_required",
+          "operator": "EQUALS",
+          "value": true,
+          "result_if_fail": "NOT_APPLICABLE"
+        },
+        {
+          "id": "FI-002",
+          "name": "Cannot Otherwise Purchase Policy",
+          "field": "can_purchase_flood_insurance",
+          "operator": "EQUALS",
+          "value": false,
+          "result_if_fail": "NOT_APPLICABLE"
+        }
+      ]
+    },
+
+    "SBA_HOME_DISASTER_LOAN": {
+      "name": "SBA Home Disaster Loan",
+      "agency": "SBA",
+      "type": "LOAN",
+      "description": "Low-interest loan up to $500,000 to repair/replace disaster-damaged real property",
+      "max_award": 500000,
+      "max_term_years": 30,
+      "interest_rate": "UP_TO_4_PCT_IF_NO_CREDIT_ELSEWHERE",
+      "rules": [
+        {
+          "id": "SBA-H-001",
+          "name": "Must Be Homeowner",
+          "field": "ownership_status",
+          "operator": "EQUALS",
+          "value": "OWNER",
+          "result_if_fail": "INELIGIBLE"
+        },
+        {
+          "id": "SBA-H-002",
+          "name": "In Declared Disaster Area",
+          "field": "pre_disaster_county",
+          "operator": "IN",
+          "value": "$DECLARED_COUNTIES_SBA",
+          "result_if_fail": "INELIGIBLE"
+        },
+        {
+          "id": "SBA-H-003",
+          "name": "Property Directly Damaged",
+          "field": "home_damaged",
+          "operator": "EQUALS",
+          "value": true,
+          "result_if_fail": "INELIGIBLE"
+        },
+        {
+          "id": "SBA-H-004",
+          "name": "Credit Check",
+          "field": "credit_acceptable",
+          "operator": "EVALUATED",
+          "value": "SBA_CREDIT_REVIEW",
+          "result_if_fail": "INELIGIBLE",
+          "fail_message": "SBA conducts a credit review. Low credit scores are the most common denial reason.",
+          "notes": "Cannot be determined at intake — SBA evaluates after application"
+        },
+        {
+          "id": "SBA-H-005",
+          "name": "Ability to Repay",
+          "field": "repayment_ability",
+          "operator": "EVALUATED",
+          "value": "SBA_FINANCIAL_REVIEW",
+          "notes": "SBA evaluates based on tax returns, financial statements"
+        },
+        {
+          "id": "SBA-H-006",
+          "name": "Insurance Gap Exists",
+          "field": "insurance_covers_repair",
+          "operator": "NOT_EQUALS",
+          "value": "FULL",
+          "result_if_fail": "INELIGIBLE",
+          "notes": "Insurance proceeds deducted from eligible loan amount"
+        }
+      ],
+      "collateral_rules": {
+        "threshold_no_collateral": 50000,
+        "preferred_collateral": "REAL_ESTATE",
+        "note": "SBA will not decline for inadequate collateral alone if repayment ability is demonstrated"
+      }
+    },
+
+    "SBA_PERSONAL_PROPERTY_LOAN": {
+      "name": "SBA Personal Property Disaster Loan",
+      "agency": "SBA",
+      "type": "LOAN",
+      "description": "Low-interest loan up to $100,000 to replace disaster-damaged personal property",
+      "max_award": 100000,
+      "rules": [
+        {
+          "id": "SBA-P-001",
+          "name": "In Declared Disaster Area",
+          "field": "pre_disaster_county",
+          "operator": "IN",
+          "value": "$DECLARED_COUNTIES_SBA",
+          "result_if_fail": "INELIGIBLE"
+        },
+        {
+          "id": "SBA-P-002",
+          "name": "Personal Property Damaged",
+          "field": "personal_property_damaged",
+          "operator": "EQUALS",
+          "value": true,
+          "result_if_fail": "INELIGIBLE"
+        },
+        {
+          "id": "SBA-P-003",
+          "name": "Credit Check",
+          "field": "credit_acceptable",
+          "operator": "EVALUATED",
+          "value": "SBA_CREDIT_REVIEW",
+          "notes": "Evaluated by SBA post-application"
+        }
+      ],
+      "notes": "Available to homeowners AND renters"
+    },
+
+    "RED_CROSS_FINANCIAL": {
+      "name": "American Red Cross Financial Assistance",
+      "agency": "RED_CROSS",
+      "type": "GRANT",
+      "description": "Damage-based financial assistance for survivors with significant housing damage. Not a loan. Does not duplicate FEMA/insurance.",
+      "rules": [
+        {
+          "id": "RC-001",
+          "name": "Primary Residence in Impacted Area",
+          "field": "pre_disaster_address_in_rc_area",
+          "operator": "EQUALS",
+          "value": true,
+          "result_if_fail": "INELIGIBLE",
+          "notes": "Red Cross determines its own geographic area, may differ from FEMA declaration"
+        },
+        {
+          "id": "RC-002",
+          "name": "Significant Structural Damage or Destruction",
+          "field": "damage_level",
+          "operator": "IN",
+          "value": ["DESTROYED", "MAJOR_STRUCTURAL"],
+          "result_if_fail": "INELIGIBLE",
+          "fail_message": "Red Cross financial assistance requires significant structural damage (roof/wall/foundation failure) or water line above 18 inches inside first floor.",
+          "detailed_criteria": {
+            "qualifies": ["Home destroyed", "Substantial roof/wall/foundation failure", "Water line above 18 inches inside first floor living space", "Damage so extensive repairs not feasible"],
+            "does_not_qualify": ["Minor non-structural damage (siding, carport)", "Flood damage below 18 inches", "Home livable while repairs are made"]
+          }
+        },
+        {
+          "id": "RC-003",
+          "name": "Can Provide Proof of Identity and Residence",
+          "field": "has_identity_and_residence_proof",
+          "operator": "EQUALS",
+          "value": true,
+          "result_if_fail": "NEEDS_INFO"
+        },
+        {
+          "id": "RC-004",
+          "name": "Head of Household",
+          "field": "is_head_of_household",
+          "operator": "EQUALS",
+          "value": true,
+          "result_if_fail": "INELIGIBLE"
+        }
+      ],
+      "important_notes": [
+        "NO citizenship requirement — available regardless of nationality",
+        "FEMA approval NOT required",
+        "Does NOT count as duplication of benefits for FEMA or insurance",
+        "Red Cross typically initiates contact — survivors may not self-apply",
+        "Payment via Mastercard Send, Zelle, PayPal, Walmart Direct2Cash, or cash card"
+      ]
+    },
+
+    "DUA": {
+      "name": "Disaster Unemployment Assistance",
+      "agency": "DOL_VIA_STATE",
+      "type": "BENEFIT",
+      "description": "Temporary unemployment benefits for workers rendered jobless by disaster who don't qualify for regular UI",
+      "max_duration": "26_WEEKS",
+      "rules": [
+        {
+          "id": "DUA-001",
+          "name": "Employment Lost/Interrupted Due to Disaster",
+          "field": "employment_impacted_by_disaster",
+          "operator": "EQUALS",
+          "value": true,
+          "result_if_fail": "INELIGIBLE"
+        },
+        {
+          "id": "DUA-002",
+          "name": "Ineligible for Regular Unemployment Insurance",
+          "field": "eligible_for_regular_ui",
+          "operator": "EQUALS",
+          "value": false,
+          "result_if_fail": "INELIGIBLE",
+          "fail_message": "If you qualify for regular unemployment insurance, apply for that instead. DUA is for those who don't qualify for regular UI."
+        },
+        {
+          "id": "DUA-003",
+          "name": "Was Employed or Self-Employed",
+          "field": "pre_disaster_employment_status",
+          "operator": "IN",
+          "value": ["EMPLOYED", "SELF_EMPLOYED"],
+          "result_if_fail": "INELIGIBLE"
+        },
+        {
+          "id": "DUA-004",
+          "name": "Application Deadline (30 days)",
+          "field": "days_since_declaration",
+          "operator": "LESS_THAN_OR_EQUAL",
+          "value": 30,
+          "result_if_fail": "WARN",
+          "fail_message": "DUA application deadline is 30 days from declaration (may be extended)."
+        },
+        {
+          "id": "DUA-005",
+          "name": "Available for Work",
+          "field": "available_for_work",
+          "operator": "EQUALS",
+          "value": true,
+          "result_if_fail": "INELIGIBLE"
+        }
+      ]
+    },
+
+    "DLS": {
+      "name": "Disaster Legal Services",
+      "agency": "FEMA_ABA",
+      "type": "SERVICE",
+      "description": "Free legal help for low-income disaster survivors",
+      "rules": [
+        {
+          "id": "DLS-001",
+          "name": "Low Income",
+          "field": "is_low_income",
+          "operator": "EQUALS",
+          "value": true,
+          "result_if_fail": "INELIGIBLE",
+          "notes": "Income threshold varies; generally follows legal aid guidelines"
+        },
+        {
+          "id": "DLS-002",
+          "name": "Legal Need Related to Disaster",
+          "field": "has_disaster_legal_need",
+          "operator": "EQUALS",
+          "value": true,
+          "result_if_fail": "INELIGIBLE"
+        }
+      ]
+    },
+
+    "CCP": {
+      "name": "Crisis Counseling Program",
+      "agency": "FEMA_SAMHSA",
+      "type": "SERVICE",
+      "description": "Free, short-term, community-based mental health outreach and support",
+      "rules": [
+        {
+          "id": "CCP-001",
+          "name": "Affected by Disaster",
+          "field": "affected_by_disaster",
+          "operator": "EQUALS",
+          "value": true,
+          "result_if_fail": "INELIGIBLE",
+          "notes": "Broadly defined — includes emotional/psychological impact"
+        }
+      ],
+      "important_notes": [
+        "NO income test",
+        "NO citizenship requirement",
+        "Available to ALL affected individuals",
+        "Short-term counseling, NOT clinical treatment"
+      ]
+    },
+
+    "DCM": {
+      "name": "Disaster Case Management",
+      "agency": "FEMA",
+      "type": "SERVICE",
+      "description": "Pairs case managers with survivors to develop individualized recovery plans",
+      "rules": [
+        {
+          "id": "DCM-001",
+          "name": "Has Unmet Disaster-Caused Needs",
+          "field": "has_unmet_needs",
+          "operator": "EQUALS",
+          "value": true,
+          "result_if_fail": "INELIGIBLE"
+        }
+      ]
+    },
+
+    "STATE_PROGRAM_TEMPLATE": {
+      "name": "State/Local Disaster Assistance Program (Template)",
+      "agency": "STATE_OR_LOCAL",
+      "type": "CONFIGURABLE",
+      "description": "Template for state and county programs — rules are configured per program",
+      "rules": [
+        {
+          "id": "ST-001",
+          "name": "In State/Local Declared Area",
+          "field": "pre_disaster_county",
+          "operator": "IN",
+          "value": "$STATE_DECLARED_COUNTIES",
+          "configurable": true
+        },
+        {
+          "id": "ST-002",
+          "name": "Income Threshold",
+          "field": "household_income_pct_fpl",
+          "operator": "LESS_THAN_OR_EQUAL",
+          "value": "$CONFIGURABLE_INCOME_LIMIT",
+          "configurable": true,
+          "examples": {
+            "IOWA_IIAGP": "200_PCT_FPL",
+            "CDBG_DR": "80_PCT_AMI"
+          }
+        },
+        {
+          "id": "ST-003",
+          "name": "Damage Level Threshold",
+          "field": "damage_level",
+          "operator": "IN",
+          "value": "$CONFIGURABLE_DAMAGE_LEVELS",
+          "configurable": true
+        },
+        {
+          "id": "ST-004",
+          "name": "Ownership/Occupancy Requirement",
+          "field": "ownership_status",
+          "operator": "IN",
+          "value": "$CONFIGURABLE_OWNERSHIP_TYPES",
+          "configurable": true
+        },
+        {
+          "id": "ST-005",
+          "name": "Unmet Need After Other Sources",
+          "field": "total_unmet_need",
+          "operator": "GREATER_THAN",
+          "value": 0,
+          "configurable": true,
+          "notes": "Requires DOB calculation against all prior assistance"
+        }
+      ],
+      "notes": "This template allows states/counties to define their own programs by configuring rule values. The BRCA system used 16 programs with 43 rules following this pattern."
+    }
+  },
+
+  "duplication_of_benefits": {
+    "description": "Cross-program DOB tracking rules. After calculating individual program eligibility, these rules check for duplication.",
+    "delivery_sequence": [
+      "INSURANCE",
+      "FEMA_IHP_HA",
+      "FEMA_IHP_ONA",
+      "SBA_DISASTER_LOAN",
+      "CDBG_DR_STATE",
+      "STATE_LOCAL_PROGRAMS",
+      "OTHER_FEDERAL"
+    ],
+    "rules": [
+      {
+        "id": "DOB-001",
+        "name": "Insurance Offset",
+        "description": "Any insurance settlement for the same need must be deducted from FEMA/SBA assistance",
+        "applies_to": ["FEMA_IHP", "SBA"],
+        "field": "insurance_settlement_amount",
+        "action": "DEDUCT_FROM_AWARD"
+      },
+      {
+        "id": "DOB-002",
+        "name": "FEMA-SBA Coordination",
+        "description": "SBA loan amount reduced by FEMA award for same need category",
+        "applies_to": ["SBA"],
+        "field": "fema_award_same_category",
+        "action": "DEDUCT_FROM_LOAN"
+      },
+      {
+        "id": "DOB-003",
+        "name": "State Program DOB Check",
+        "description": "State/local programs must verify all prior federal assistance received",
+        "applies_to": ["STATE_PROGRAM_TEMPLATE"],
+        "fields": ["insurance_settlement", "fema_award", "sba_loan_amount", "other_federal_aid"],
+        "action": "DEDUCT_SUM_FROM_AWARD"
+      },
+      {
+        "id": "DOB-004",
+        "name": "Red Cross Exemption",
+        "description": "Red Cross assistance is NOT subject to DOB — does not reduce or get reduced by other programs",
+        "applies_to": ["RED_CROSS_FINANCIAL"],
+        "action": "EXEMPT"
+      }
+    ]
+  }
+}

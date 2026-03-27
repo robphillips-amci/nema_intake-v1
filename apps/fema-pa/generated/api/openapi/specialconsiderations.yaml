@@ -1,0 +1,430 @@
+openapi: 3.1.0
+info:
+  title: SpecialConsideration API
+  version: 1.0.0
+  description: Generated API for SpecialConsideration entity
+servers:
+  - url: https://api.example.com/api/v1
+paths:
+  /specialconsiderations:
+    get:
+      summary: List specialconsiderations
+      operationId: listSpecialConsiderations
+      tags:
+        - SpecialConsideration
+      parameters:
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/Sort"
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/SpecialConsideration"
+                  meta:
+                    type: object
+                    properties:
+                      page:
+                        type: integer
+                      limit:
+                        type: integer
+                      total:
+                        type: integer
+    post:
+      summary: Create SpecialConsideration
+      operationId: createSpecialConsideration
+      tags:
+        - SpecialConsideration
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SpecialConsideration"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SpecialConsideration"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+  /specialconsiderations/{id}:
+    get:
+      summary: Get SpecialConsideration
+      operationId: getSpecialConsideration
+      tags:
+        - SpecialConsideration
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SpecialConsideration"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    patch:
+      summary: Update SpecialConsideration
+      operationId: updateSpecialConsideration
+      tags:
+        - SpecialConsideration
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SpecialConsideration"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SpecialConsideration"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      summary: Delete SpecialConsideration
+      operationId: deleteSpecialConsideration
+      tags:
+        - SpecialConsideration
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /specialconsiderations/{id}/transitions/under_review:
+    post:
+      summary: Transition SpecialConsideration to under_review
+      operationId: under_reviewSpecialConsideration
+      tags:
+        - SpecialConsideration
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Transition successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SpecialConsideration"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /specialconsiderations/{id}/transitions/cleared:
+    post:
+      summary: Transition SpecialConsideration to cleared
+      operationId: clearedSpecialConsideration
+      tags:
+        - SpecialConsideration
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Transition successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SpecialConsideration"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /specialconsiderations/{id}/transitions/requires_action:
+    post:
+      summary: Transition SpecialConsideration to requires_action
+      operationId: requires_actionSpecialConsideration
+      tags:
+        - SpecialConsideration
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Transition successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SpecialConsideration"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /specialconsiderations/{id}/audit:
+    get:
+      summary: Get SpecialConsideration audit trail
+      operationId: getSpecialConsiderationAudit
+      tags:
+        - SpecialConsideration
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Audit trail
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AuditLogEntry"
+components:
+  schemas:
+    BaseEntity:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        deleted_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        version:
+          type: integer
+      required:
+        - id
+        - created_at
+        - updated_at
+        - version
+    AuditableEntity:
+      allOf:
+        - $ref: "#/components/schemas/BaseEntity"
+        - type: object
+          properties:
+            created_by:
+              type: string
+              format: uuid
+            updated_by:
+              type: string
+              format: uuid
+          required:
+            - created_by
+            - updated_by
+    AssignableEntity:
+      type: object
+      properties:
+        assigned_to:
+          type:
+            - string
+            - "null"
+          format: uuid
+        assigned_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        assigned_by:
+          type:
+            - string
+            - "null"
+          format: uuid
+    AuditLogEntry:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        entity:
+          type: string
+        entity_id:
+          type: string
+          format: uuid
+        action:
+          type: string
+          enum:
+            - create
+            - update
+            - delete
+            - state_change
+        changed_by:
+          type: string
+          format: uuid
+        changed_at:
+          type: string
+          format: date-time
+        changes:
+          type: object
+        previous_values:
+          type: object
+        new_values:
+          type: object
+    SpecialConsideration:
+      allOf:
+        - $ref: "#/components/schemas/AuditableEntity"
+        - type: object
+          properties:
+            project_worksheet_id:
+              type: string
+              format: uuid
+              description: Project Worksheet being flagged
+            consideration_type:
+              type: string
+              enum:
+                - insurance
+                - floodplain
+                - historic_property
+                - environmental
+                - procurement
+              description: Type of special consideration
+            status:
+              type: string
+              enum:
+                - flagged
+                - under_review
+                - cleared
+                - requires_action
+              description: Current status of this consideration
+            description:
+              type: string
+              description: Description of the issue or requirement
+            required_action:
+              type: string
+              description: Action required to clear this consideration
+            auto_generated:
+              type: boolean
+              description: Whether this was auto-generated based on facility data
+          required:
+            - project_worksheet_id
+            - consideration_type
+            - status
+            - description
+  responses:
+    BadRequest:
+      description: Bad Request
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              message:
+                type: string
+    NotFound:
+      description: Not Found
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              message:
+                type: string
+    Conflict:
+      description: Conflict - Transition not allowed
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              message:
+                type: string
+              details:
+                type: object
+                properties:
+                  current_state:
+                    type: string
+                  attempted_transition:
+                    type: string
+                  allowed_transitions:
+                    type: array
+                    items:
+                      type: string
+    Forbidden:
+      description: Forbidden - Capability not available
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              message:
+                type: string
+              details:
+                type: object
+                properties:
+                  capability:
+                    type: string
+                  reason:
+                    type: string
+  parameters:
+    Page:
+      name: page
+      in: query
+      schema:
+        type: integer
+        default: 1
+    Limit:
+      name: limit
+      in: query
+      schema:
+        type: integer
+        default: 50
+    Sort:
+      name: sort
+      in: query
+      schema:
+        type: string

@@ -1,0 +1,78 @@
+name: Test API
+
+on:
+  push:
+    branches: [master, main]
+    paths:
+      - 'apps/emergency-mgmt/**'
+      - 'packages/**'
+  pull_request:
+    paths:
+      - 'apps/emergency-mgmt/**'
+      - 'packages/**'
+  workflow_dispatch:
+
+jobs:
+  test-api:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: cohesive_test
+          POSTGRES_PASSWORD: test_password
+          POSTGRES_DB: cohesive_test
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 5432:5432
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build shared packages
+        run: npm run build:packages
+
+      - name: Build emergency-mgmt app
+        working-directory: apps/emergency-mgmt
+        run: npm run build
+
+      - name: Create PostgreSQL schema
+        env:
+          PGPASSWORD: test_password
+        run: |
+          psql -h localhost -U cohesive_test -d cohesive_test -c "CREATE SCHEMA IF NOT EXISTS emergency_mgmt;"
+
+      - name: Run API tests
+        working-directory: apps/emergency-mgmt
+        env:
+          DATABASE_URL: postgresql://cohesive_test:test_password@localhost:5432/cohesive_test
+          DATABASE_SCHEMA: emergency_mgmt
+        run: npm run test:run
+
+      - name: Report results
+        if: success()
+        run: |
+          echo "✅ All API tests passed!"
+          echo "- Health endpoint working"
+          echo "- CREATE operation (POST) working"
+          echo "- LIST operation (GET all) working"
+          echo "- GET operation (GET one) working"
+          echo "- UPDATE operation (PATCH) working"
+          echo "- DELETE operation (soft delete) working"
+          echo "- Pagination working"
+          echo "- Optimistic locking working"

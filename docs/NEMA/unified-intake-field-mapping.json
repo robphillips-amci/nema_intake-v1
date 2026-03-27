@@ -1,0 +1,591 @@
+{
+  "meta": {
+    "version": "1.0",
+    "description": "Unified Survivor Intake - Field Mapping. Each field is collected ONCE and maps to eligibility checks across all programs. Fields are organized into intake sections that reflect the survivor's experience, not program bureaucracy.",
+    "design_principle": "Start from the survivor's experience, work backward to program requirements."
+  },
+
+  "intake_sections": [
+    {
+      "section_id": "S1",
+      "name": "About You",
+      "description": "Identity and household basics — always collected",
+      "display_order": 1,
+      "fields": [
+        {
+          "field_id": "full_name",
+          "label": "Full Legal Name",
+          "type": "TEXT",
+          "required": true,
+          "used_by": ["FEMA_IHP", "SBA", "RED_CROSS", "DUA", "STATE"],
+          "maps_to_rules": [],
+          "help_text": "As it appears on your government ID"
+        },
+        {
+          "field_id": "date_of_birth",
+          "label": "Date of Birth",
+          "type": "DATE",
+          "required": true,
+          "used_by": ["FEMA_IHP", "SBA", "DUA", "STATE"]
+        },
+        {
+          "field_id": "ssn",
+          "label": "Social Security Number",
+          "type": "SSN",
+          "required": true,
+          "used_by": ["FEMA_IHP", "SBA", "DUA"],
+          "maps_to_rules": ["U-005"],
+          "help_text": "At least one adult or minor in your household must have an SSN for federal programs. If no one in your household has an SSN, you may still qualify for Red Cross and other nonprofit assistance.",
+          "sensitive": true
+        },
+        {
+          "field_id": "citizenship_status",
+          "label": "Citizenship / Immigration Status",
+          "type": "SELECT",
+          "options": [
+            {"value": "US_CITIZEN", "label": "U.S. Citizen"},
+            {"value": "NON_CITIZEN_NATIONAL", "label": "Non-citizen National"},
+            {"value": "QUALIFIED_ALIEN", "label": "Qualified Alien / Lawful Permanent Resident"},
+            {"value": "PARENT_OF_QUALIFYING_MINOR", "label": "Parent/Guardian of qualifying minor child"},
+            {"value": "OTHER", "label": "Other / Undocumented"}
+          ],
+          "required": true,
+          "used_by": ["FEMA_IHP", "SBA", "DUA"],
+          "maps_to_rules": ["U-004"],
+          "help_text": "This affects federal program eligibility. Red Cross and Crisis Counseling do NOT require citizenship.",
+          "sensitive": true
+        },
+        {
+          "field_id": "phone",
+          "label": "Phone Number",
+          "type": "PHONE",
+          "required": true,
+          "used_by": ["ALL"]
+        },
+        {
+          "field_id": "email",
+          "label": "Email Address",
+          "type": "EMAIL",
+          "required": false,
+          "used_by": ["ALL"],
+          "help_text": "Providing email enables faster updates on your applications"
+        },
+        {
+          "field_id": "preferred_language",
+          "label": "Preferred Language",
+          "type": "SELECT",
+          "options": ["English", "Spanish", "Other"],
+          "required": false,
+          "used_by": ["ALL"]
+        }
+      ]
+    },
+    {
+      "section_id": "S2",
+      "name": "Your Household",
+      "description": "Who lives with you — determines award amounts and program eligibility",
+      "display_order": 2,
+      "fields": [
+        {
+          "field_id": "household_members",
+          "label": "Household Members",
+          "type": "REPEATING_GROUP",
+          "fields_per_member": [
+            {"field_id": "member_name", "label": "Name", "type": "TEXT"},
+            {"field_id": "member_dob", "label": "Date of Birth", "type": "DATE"},
+            {"field_id": "member_relationship", "label": "Relationship", "type": "SELECT", "options": ["Spouse/Partner", "Child", "Parent", "Sibling", "Other Relative", "Other"]},
+            {"field_id": "member_has_disability", "label": "Has a disability?", "type": "BOOLEAN"},
+            {"field_id": "member_has_ssn", "label": "Has SSN?", "type": "BOOLEAN"}
+          ],
+          "required": true,
+          "used_by": ["FEMA_IHP", "SBA", "STATE"],
+          "maps_to_rules": ["CC-001", "ACC-002"]
+        },
+        {
+          "field_id": "household_size",
+          "label": "Total Household Size (including you)",
+          "type": "NUMBER",
+          "auto_calculated": true,
+          "used_by": ["FEMA_IHP", "SBA", "STATE", "CDBG_DR"]
+        },
+        {
+          "field_id": "household_has_disability",
+          "label": "Does anyone in your household have a disability?",
+          "type": "BOOLEAN",
+          "auto_calculated": true,
+          "used_by": ["FEMA_IHP"],
+          "maps_to_rules": ["ACC-002"]
+        },
+        {
+          "field_id": "has_children_needing_care",
+          "label": "Do you have children age 13 or under, or 14-18 with a disability?",
+          "type": "BOOLEAN",
+          "auto_calculated": true,
+          "used_by": ["FEMA_IHP"],
+          "maps_to_rules": ["CC-001"]
+        }
+      ]
+    },
+    {
+      "section_id": "S3",
+      "name": "Your Home",
+      "description": "Where you lived before the disaster and your current situation",
+      "display_order": 3,
+      "fields": [
+        {
+          "field_id": "pre_disaster_address",
+          "label": "Address Before the Disaster",
+          "type": "ADDRESS",
+          "required": true,
+          "used_by": ["ALL"],
+          "auto_derives": ["pre_disaster_county"],
+          "help_text": "The address where you were living when the disaster happened"
+        },
+        {
+          "field_id": "pre_disaster_county",
+          "label": "County",
+          "type": "TEXT",
+          "auto_calculated": true,
+          "used_by": ["ALL"],
+          "maps_to_rules": ["U-001"]
+        },
+        {
+          "field_id": "residence_type",
+          "label": "Is this your primary residence?",
+          "type": "SELECT",
+          "options": [
+            {"value": "PRIMARY", "label": "Yes, this is my primary home"},
+            {"value": "SECONDARY", "label": "No, this is a secondary/vacation home"},
+            {"value": "INVESTMENT", "label": "No, this is an investment/rental property I own"}
+          ],
+          "required": true,
+          "used_by": ["ALL"],
+          "maps_to_rules": ["U-002"],
+          "gate": true,
+          "gate_fail_message": "Disaster assistance is only available for your primary residence. We're sorry we can't help with this property."
+        },
+        {
+          "field_id": "ownership_status",
+          "label": "Do you own or rent?",
+          "type": "SELECT",
+          "options": [
+            {"value": "OWNER", "label": "I own this home (with or without mortgage)"},
+            {"value": "RENTER", "label": "I rent / lease"},
+            {"value": "OTHER", "label": "Other (staying with friends/family, non-traditional housing)"}
+          ],
+          "required": true,
+          "used_by": ["FEMA_IHP", "SBA", "RED_CROSS", "STATE"],
+          "maps_to_rules": ["REP-001", "REPL-001", "SBA-H-001"],
+          "branching": {
+            "OWNER": "show_ownership_proof_fields",
+            "RENTER": "show_lease_fields",
+            "OTHER": "show_other_housing_fields"
+          }
+        },
+        {
+          "field_id": "is_displaced",
+          "label": "Are you currently living somewhere else because of the disaster?",
+          "type": "BOOLEAN",
+          "required": true,
+          "used_by": ["FEMA_IHP", "RED_CROSS"],
+          "maps_to_rules": ["DISP-001", "LER-001", "RNT-001"]
+        },
+        {
+          "field_id": "current_address",
+          "label": "Where are you staying now?",
+          "type": "ADDRESS",
+          "conditional_on": {"is_displaced": true},
+          "required": false,
+          "used_by": ["FEMA_IHP"]
+        }
+      ]
+    },
+    {
+      "section_id": "S4",
+      "name": "Damage to Your Home",
+      "description": "What happened to your property",
+      "display_order": 4,
+      "fields": [
+        {
+          "field_id": "home_habitability",
+          "label": "Can you currently live in your home?",
+          "type": "SELECT",
+          "options": [
+            {"value": "HABITABLE", "label": "Yes, I can live there (may need repairs)"},
+            {"value": "UNINHABITABLE", "label": "No, it's not safe to live there"},
+            {"value": "INACCESSIBLE", "label": "I can't get to my home (roads/bridges damaged)"},
+            {"value": "DESTROYED", "label": "My home is destroyed or nearly destroyed"}
+          ],
+          "required": true,
+          "used_by": ["FEMA_IHP", "RED_CROSS", "SBA", "STATE"],
+          "maps_to_rules": ["DISP-001", "RNT-001", "RC-002"]
+        },
+        {
+          "field_id": "damage_level",
+          "label": "How would you describe the damage?",
+          "type": "SELECT",
+          "options": [
+            {"value": "MINOR", "label": "Minor damage — mostly cosmetic, home is livable"},
+            {"value": "MODERATE", "label": "Moderate damage — some structural issues, partially livable"},
+            {"value": "MAJOR_STRUCTURAL", "label": "Major damage — significant structural failure (roof, walls, foundation)"},
+            {"value": "DESTROYED", "label": "Destroyed — total loss or damage beyond repair"}
+          ],
+          "required": true,
+          "used_by": ["FEMA_IHP", "RED_CROSS", "SBA", "STATE"],
+          "maps_to_rules": ["REPL-002", "RC-002"],
+          "help_text": "This is your initial estimate. FEMA will send an inspector to verify."
+        },
+        {
+          "field_id": "water_line_height",
+          "label": "If your home flooded, how high did water reach inside the first floor?",
+          "type": "SELECT",
+          "options": [
+            {"value": "NONE", "label": "No flooding inside"},
+            {"value": "UNDER_18_INCHES", "label": "Under 18 inches"},
+            {"value": "OVER_18_INCHES", "label": "18 inches or higher"},
+            {"value": "UNKNOWN", "label": "Not sure"}
+          ],
+          "conditional_on": {"damage_cause_type": "FLOOD"},
+          "required": false,
+          "used_by": ["RED_CROSS"],
+          "maps_to_rules": ["RC-002"],
+          "help_text": "Red Cross uses 18 inches as a threshold for financial assistance eligibility"
+        },
+        {
+          "field_id": "damage_cause",
+          "label": "Was this damage caused by the [DISASTER_NAME]?",
+          "type": "BOOLEAN",
+          "required": true,
+          "used_by": ["ALL"],
+          "maps_to_rules": ["U-003"]
+        },
+        {
+          "field_id": "home_damaged",
+          "label": "Was your home damaged?",
+          "type": "BOOLEAN",
+          "auto_calculated": true,
+          "derived_from": "damage_level != NONE",
+          "used_by": ["FEMA_IHP", "SBA"],
+          "maps_to_rules": ["SBA-H-003"]
+        },
+        {
+          "field_id": "private_access_damaged",
+          "label": "Was your private driveway, road, or bridge (that you own) damaged?",
+          "type": "BOOLEAN",
+          "conditional_on": {"ownership_status": "OWNER"},
+          "required": false,
+          "used_by": ["FEMA_IHP"],
+          "maps_to_rules": ["PRD-002"]
+        },
+        {
+          "field_id": "is_sole_access",
+          "label": "Is this damaged road/bridge the only way to reach your home?",
+          "type": "BOOLEAN",
+          "conditional_on": {"private_access_damaged": true},
+          "used_by": ["FEMA_IHP"],
+          "maps_to_rules": ["PRD-003"]
+        }
+      ]
+    },
+    {
+      "section_id": "S5",
+      "name": "Other Losses & Needs",
+      "description": "Beyond your home — vehicles, personal belongings, employment, health",
+      "display_order": 5,
+      "fields": [
+        {
+          "field_id": "personal_property_damaged",
+          "label": "Were personal belongings damaged or destroyed? (furniture, appliances, clothing, etc.)",
+          "type": "BOOLEAN",
+          "required": true,
+          "used_by": ["FEMA_IHP", "SBA"],
+          "maps_to_rules": ["PP-001", "SBA-P-002"]
+        },
+        {
+          "field_id": "vehicle_damaged",
+          "label": "Was your vehicle damaged by the disaster?",
+          "type": "BOOLEAN",
+          "required": true,
+          "used_by": ["FEMA_IHP"],
+          "maps_to_rules": ["TRN-001"]
+        },
+        {
+          "field_id": "has_immediate_emergency_needs",
+          "label": "Do you have immediate emergency needs? (food, water, medication, baby supplies, etc.)",
+          "type": "BOOLEAN",
+          "required": true,
+          "used_by": ["FEMA_IHP"],
+          "maps_to_rules": ["CNA-001"]
+        },
+        {
+          "field_id": "home_needs_cleaning",
+          "label": "Does your home need cleaning or sanitizing to prevent health hazards?",
+          "type": "BOOLEAN",
+          "required": false,
+          "used_by": ["FEMA_IHP"],
+          "maps_to_rules": ["CLN-001"]
+        },
+        {
+          "field_id": "employment_impacted_by_disaster",
+          "label": "Did you lose your job or income because of the disaster?",
+          "type": "BOOLEAN",
+          "required": true,
+          "used_by": ["DUA"],
+          "maps_to_rules": ["DUA-001"],
+          "branching": {
+            "true": "show_employment_fields"
+          }
+        },
+        {
+          "field_id": "pre_disaster_employment_status",
+          "label": "Before the disaster, were you:",
+          "type": "SELECT",
+          "options": [
+            {"value": "EMPLOYED", "label": "Employed"},
+            {"value": "SELF_EMPLOYED", "label": "Self-employed"},
+            {"value": "UNEMPLOYED", "label": "Not employed"}
+          ],
+          "conditional_on": {"employment_impacted_by_disaster": true},
+          "used_by": ["DUA"],
+          "maps_to_rules": ["DUA-003"]
+        },
+        {
+          "field_id": "eligible_for_regular_ui",
+          "label": "Have you applied for or are you receiving regular unemployment insurance?",
+          "type": "BOOLEAN",
+          "conditional_on": {"employment_impacted_by_disaster": true},
+          "used_by": ["DUA"],
+          "maps_to_rules": ["DUA-002"]
+        },
+        {
+          "field_id": "has_disaster_medical_expenses",
+          "label": "Do you have medical or dental expenses caused by the disaster?",
+          "type": "BOOLEAN",
+          "required": false,
+          "used_by": ["FEMA_IHP"],
+          "maps_to_rules": ["MED-001"]
+        },
+        {
+          "field_id": "has_disaster_related_death",
+          "label": "Did anyone in your household die as a result of the disaster?",
+          "type": "BOOLEAN",
+          "required": false,
+          "used_by": ["FEMA_IHP"],
+          "maps_to_rules": ["FUN-001"],
+          "sensitive": true
+        },
+        {
+          "field_id": "childcare_cost_increased",
+          "label": "Has the disaster increased your child care costs?",
+          "type": "BOOLEAN",
+          "conditional_on": {"has_children_needing_care": true},
+          "used_by": ["FEMA_IHP"],
+          "maps_to_rules": ["CC-002"]
+        },
+        {
+          "field_id": "has_disaster_legal_need",
+          "label": "Do you need legal help related to the disaster? (insurance disputes, landlord issues, FEMA appeals, etc.)",
+          "type": "BOOLEAN",
+          "required": false,
+          "used_by": ["DLS"],
+          "maps_to_rules": ["DLS-002"]
+        },
+        {
+          "field_id": "affected_by_disaster",
+          "label": "Are you or your family experiencing stress, anxiety, or emotional difficulty from the disaster?",
+          "type": "BOOLEAN",
+          "required": false,
+          "used_by": ["CCP"],
+          "maps_to_rules": ["CCP-001"],
+          "help_text": "Free, confidential counseling is available regardless of income or citizenship status."
+        },
+        {
+          "field_id": "has_unmet_needs",
+          "label": "Do you have ongoing unmet needs that you need help planning for?",
+          "type": "BOOLEAN",
+          "required": false,
+          "used_by": ["DCM"],
+          "maps_to_rules": ["DCM-001"]
+        }
+      ]
+    },
+    {
+      "section_id": "S6",
+      "name": "Insurance",
+      "description": "What coverage you have — critical for determining unmet needs and DOB",
+      "display_order": 6,
+      "fields": [
+        {
+          "field_id": "has_homeowners_insurance",
+          "label": "Do you have homeowners or renters insurance?",
+          "type": "BOOLEAN",
+          "required": true,
+          "used_by": ["FEMA_IHP", "SBA", "STATE"]
+        },
+        {
+          "field_id": "has_flood_insurance",
+          "label": "Do you have flood insurance?",
+          "type": "BOOLEAN",
+          "required": true,
+          "used_by": ["FEMA_IHP", "SBA", "STATE"],
+          "maps_to_rules": ["FI-001"]
+        },
+        {
+          "field_id": "has_auto_insurance",
+          "label": "Do you have auto insurance that covers disaster damage?",
+          "type": "BOOLEAN",
+          "conditional_on": {"vehicle_damaged": true},
+          "used_by": ["FEMA_IHP"]
+        },
+        {
+          "field_id": "insurance_claim_filed",
+          "label": "Have you filed an insurance claim?",
+          "type": "SELECT",
+          "options": [
+            {"value": "YES_FILED", "label": "Yes, I've filed a claim"},
+            {"value": "NOT_YET", "label": "Not yet"},
+            {"value": "NO_INSURANCE", "label": "I don't have insurance"}
+          ],
+          "required": true,
+          "used_by": ["FEMA_IHP", "SBA"],
+          "help_text": "If you have insurance, you must file a claim. FEMA can still help with gaps your insurance doesn't cover."
+        },
+        {
+          "field_id": "insurance_settlement_amount",
+          "label": "Insurance settlement amount (if received)",
+          "type": "CURRENCY",
+          "conditional_on": {"insurance_claim_filed": "YES_FILED"},
+          "required": false,
+          "used_by": ["FEMA_IHP", "SBA", "STATE"],
+          "maps_to_rules": ["DOB-001"],
+          "help_text": "Enter 0 if your claim was denied. You can update this later when you receive your settlement."
+        },
+        {
+          "field_id": "insurance_covers_repair",
+          "label": "Does your insurance fully cover your home repair costs?",
+          "type": "SELECT",
+          "options": [
+            {"value": "FULL", "label": "Yes, fully covered"},
+            {"value": "PARTIAL", "label": "Partially covered"},
+            {"value": "DENIED", "label": "Claim denied"},
+            {"value": "PENDING", "label": "Still waiting"},
+            {"value": "NO_INSURANCE", "label": "No insurance"}
+          ],
+          "required": true,
+          "used_by": ["FEMA_IHP", "SBA"],
+          "maps_to_rules": ["REP-003", "SBA-H-006"]
+        },
+        {
+          "field_id": "insurance_covers_personal_property",
+          "label": "Does your insurance fully cover your personal property losses?",
+          "type": "SELECT",
+          "options": ["FULL", "PARTIAL", "DENIED", "PENDING", "NO_INSURANCE"],
+          "conditional_on": {"personal_property_damaged": true},
+          "used_by": ["FEMA_IHP"],
+          "maps_to_rules": ["PP-002"]
+        },
+        {
+          "field_id": "insurance_covers_vehicle",
+          "label": "Does your auto insurance cover your vehicle damage?",
+          "type": "SELECT",
+          "options": ["FULL", "PARTIAL", "DENIED", "PENDING", "NO_INSURANCE"],
+          "conditional_on": {"vehicle_damaged": true},
+          "used_by": ["FEMA_IHP"],
+          "maps_to_rules": ["TRN-002"]
+        },
+        {
+          "field_id": "insurance_covers_temporary_housing",
+          "label": "Does your insurance cover temporary housing (additional living expenses)?",
+          "type": "SELECT",
+          "options": ["FULL", "PARTIAL", "NO"],
+          "conditional_on": {"is_displaced": true},
+          "used_by": ["FEMA_IHP"],
+          "maps_to_rules": ["RNT-002"]
+        }
+      ]
+    },
+    {
+      "section_id": "S7",
+      "name": "Income & Finances",
+      "description": "Used for specific program eligibility — income does NOT disqualify from most programs",
+      "display_order": 7,
+      "fields": [
+        {
+          "field_id": "annual_household_income",
+          "label": "Approximate annual household income (before taxes)",
+          "type": "CURRENCY",
+          "required": true,
+          "used_by": ["FEMA_IHP", "SBA", "STATE", "DLS"],
+          "maps_to_rules": ["CRNT-003", "CC-003", "ST-002", "DLS-001"],
+          "help_text": "Income does NOT disqualify you from most federal disaster assistance. It's used to determine eligibility for specific programs like continued housing assistance, child care aid, and low-income legal services."
+        },
+        {
+          "field_id": "household_income_pct_fpl",
+          "label": "Income as % of Federal Poverty Level",
+          "type": "PERCENTAGE",
+          "auto_calculated": true,
+          "derived_from": ["annual_household_income", "household_size"],
+          "used_by": ["STATE"],
+          "maps_to_rules": ["ST-002"]
+        },
+        {
+          "field_id": "is_low_income",
+          "label": "Low income indicator",
+          "type": "BOOLEAN",
+          "auto_calculated": true,
+          "derived_from": "household_income_pct_fpl <= 200",
+          "used_by": ["DLS"],
+          "maps_to_rules": ["DLS-001"]
+        }
+      ]
+    },
+    {
+      "section_id": "S8",
+      "name": "Payment Information",
+      "description": "How to receive assistance — collected only for programs that provide direct payment",
+      "display_order": 8,
+      "conditional_section": true,
+      "show_when": "at_least_one_program_eligible",
+      "fields": [
+        {
+          "field_id": "bank_account_routing",
+          "label": "Bank Routing Number",
+          "type": "TEXT",
+          "required": false,
+          "used_by": ["FEMA_IHP"],
+          "sensitive": true,
+          "help_text": "For direct deposit of FEMA assistance. You can also receive a check."
+        },
+        {
+          "field_id": "bank_account_number",
+          "label": "Bank Account Number",
+          "type": "TEXT",
+          "required": false,
+          "used_by": ["FEMA_IHP"],
+          "sensitive": true
+        },
+        {
+          "field_id": "preferred_payment_method",
+          "label": "How would you prefer to receive assistance?",
+          "type": "SELECT",
+          "options": [
+            {"value": "DIRECT_DEPOSIT", "label": "Direct deposit to bank account"},
+            {"value": "CHECK", "label": "Paper check by mail"},
+            {"value": "DEBIT_CARD", "label": "Prepaid debit card (if available)"}
+          ],
+          "required": false,
+          "used_by": ["FEMA_IHP", "RED_CROSS", "STATE"]
+        }
+      ]
+    }
+  ],
+
+  "field_statistics": {
+    "total_fields": 48,
+    "always_collected": 22,
+    "conditionally_collected": 26,
+    "sensitive_fields": 5,
+    "auto_calculated_fields": 7,
+    "note": "A survivor with typical damage answers approximately 25-35 questions. Complex cases with employment impact, medical needs, and multiple insurance types answer up to 48. Compare to 100+ questions across separate FEMA + SBA + state applications."
+  }
+}

@@ -1,0 +1,711 @@
+openapi: 3.1.0
+info:
+  title: WeatherizationProject API
+  version: 1.0.0
+  description: Generated API for WeatherizationProject entity
+servers:
+  - url: https://api.example.com/api/v1
+paths:
+  /weatherizationprojects:
+    get:
+      summary: List weatherizationprojects
+      operationId: listWeatherizationProjects
+      tags:
+        - WeatherizationProject
+      parameters:
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/Sort"
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/WeatherizationProject"
+                  meta:
+                    type: object
+                    properties:
+                      page:
+                        type: integer
+                      limit:
+                        type: integer
+                      total:
+                        type: integer
+    post:
+      summary: Create WeatherizationProject
+      operationId: createWeatherizationProject
+      tags:
+        - WeatherizationProject
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WeatherizationProject"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WeatherizationProject"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+  /weatherizationprojects/{id}:
+    get:
+      summary: Get WeatherizationProject
+      operationId: getWeatherizationProject
+      tags:
+        - WeatherizationProject
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WeatherizationProject"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    patch:
+      summary: Update WeatherizationProject
+      operationId: updateWeatherizationProject
+      tags:
+        - WeatherizationProject
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WeatherizationProject"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WeatherizationProject"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      summary: Delete WeatherizationProject
+      operationId: deleteWeatherizationProject
+      tags:
+        - WeatherizationProject
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /weatherizationprojects/{id}/transitions/audit_scheduled:
+    post:
+      summary: Transition WeatherizationProject to audit_scheduled
+      operationId: audit_scheduledWeatherizationProject
+      tags:
+        - WeatherizationProject
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Transition successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WeatherizationProject"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /weatherizationprojects/{id}/transitions/audited:
+    post:
+      summary: Transition WeatherizationProject to audited
+      operationId: auditedWeatherizationProject
+      tags:
+        - WeatherizationProject
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Transition successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WeatherizationProject"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /weatherizationprojects/{id}/transitions/approve:
+    post:
+      summary: Transition WeatherizationProject to approved
+      operationId: approveWeatherizationProject
+      tags:
+        - WeatherizationProject
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Transition successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WeatherizationProject"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /weatherizationprojects/{id}/transitions/contractor_assigned:
+    post:
+      summary: Transition WeatherizationProject to contractor_assigned
+      operationId: contractor_assignedWeatherizationProject
+      tags:
+        - WeatherizationProject
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Transition successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WeatherizationProject"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /weatherizationprojects/{id}/transitions/work_in_progress:
+    post:
+      summary: Transition WeatherizationProject to work_in_progress
+      operationId: work_in_progressWeatherizationProject
+      tags:
+        - WeatherizationProject
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Transition successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WeatherizationProject"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /weatherizationprojects/{id}/transitions/work_completed:
+    post:
+      summary: Transition WeatherizationProject to work_completed
+      operationId: work_completedWeatherizationProject
+      tags:
+        - WeatherizationProject
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Transition successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WeatherizationProject"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /weatherizationprojects/{id}/transitions/qc_inspection_scheduled:
+    post:
+      summary: Transition WeatherizationProject to qc_inspection_scheduled
+      operationId: qc_inspection_scheduledWeatherizationProject
+      tags:
+        - WeatherizationProject
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Transition successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WeatherizationProject"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /weatherizationprojects/{id}/transitions/qc_passed:
+    post:
+      summary: Transition WeatherizationProject to qc_passed
+      operationId: qc_passedWeatherizationProject
+      tags:
+        - WeatherizationProject
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Transition successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WeatherizationProject"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /weatherizationprojects/{id}/transitions/qc_failed:
+    post:
+      summary: Transition WeatherizationProject to qc_failed
+      operationId: qc_failedWeatherizationProject
+      tags:
+        - WeatherizationProject
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Transition successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WeatherizationProject"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /weatherizationprojects/{id}/transitions/payment_approved:
+    post:
+      summary: Transition WeatherizationProject to payment_approved
+      operationId: payment_approvedWeatherizationProject
+      tags:
+        - WeatherizationProject
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Transition successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WeatherizationProject"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /weatherizationprojects/{id}/transitions/close:
+    post:
+      summary: Transition WeatherizationProject to closed
+      operationId: closeWeatherizationProject
+      tags:
+        - WeatherizationProject
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Transition successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WeatherizationProject"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+components:
+  schemas:
+    BaseEntity:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        deleted_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        version:
+          type: integer
+      required:
+        - id
+        - created_at
+        - updated_at
+        - version
+    AuditableEntity:
+      allOf:
+        - $ref: "#/components/schemas/BaseEntity"
+        - type: object
+          properties:
+            created_by:
+              type: string
+              format: uuid
+            updated_by:
+              type: string
+              format: uuid
+          required:
+            - created_by
+            - updated_by
+    AssignableEntity:
+      type: object
+      properties:
+        assigned_to:
+          type:
+            - string
+            - "null"
+          format: uuid
+        assigned_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        assigned_by:
+          type:
+            - string
+            - "null"
+          format: uuid
+    AuditLogEntry:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        entity:
+          type: string
+        entity_id:
+          type: string
+          format: uuid
+        action:
+          type: string
+          enum:
+            - create
+            - update
+            - delete
+            - state_change
+        changed_by:
+          type: string
+          format: uuid
+        changed_at:
+          type: string
+          format: date-time
+        changes:
+          type: object
+        previous_values:
+          type: object
+        new_values:
+          type: object
+    WeatherizationProject:
+      allOf:
+        - $ref: "#/components/schemas/BaseEntity"
+        - type: object
+          properties:
+            project_number:
+              type: string
+            property_address:
+              type: string
+              description: Address of home being weatherized (PII - encrypted)
+            property_type:
+              type: string
+              enum:
+                - single_family
+                - manufactured_home
+                - multi_family
+                - apartment
+            homeowner_name:
+              type: string
+            ownership_verified:
+              type: boolean
+              description: Verified that applicant owns and lives in home
+            year_built:
+              type: integer
+            square_footage:
+              type: integer
+            heating_fuel:
+              type: string
+              enum:
+                - natural_gas
+                - electricity
+                - propane
+                - fuel_oil
+                - wood
+                - other
+            application_date:
+              type: string
+              format: date
+            audit_scheduled_date:
+              type: string
+              format: date
+            audit_completed_date:
+              type: string
+              format: date
+            auditor_name:
+              type: string
+            blower_door_pre_cfm:
+              type: string
+              description: Air leakage before work (CFM50)
+            blower_door_post_cfm:
+              type: string
+              description: Air leakage after work (CFM50)
+            estimated_energy_savings_kwh:
+              type: string
+            estimated_energy_savings_therms:
+              type: string
+            estimated_cost_savings_annual:
+              type: string
+            measures:
+              type: array
+              items:
+                type: string
+              description: Specific weatherization improvements with DOE codes
+            total_estimated_cost:
+              type: string
+            total_actual_cost:
+              type: string
+            safety_issues:
+              type: array
+              items:
+                type: string
+              description: Safety issues found during audit
+            contractor_id:
+              type: string
+              description: Reference to approved contractor
+            contractor_name:
+              type: string
+            work_order_issued_date:
+              type: string
+              format: date
+            work_start_date:
+              type: string
+              format: date
+            work_completion_date:
+              type: string
+              format: date
+            homeowner_signed_completion:
+              type: boolean
+            qc_inspector_name:
+              type: string
+              description: Quality control inspector (must be different from auditor)
+            qc_inspection_date:
+              type: string
+              format: date
+            qc_passed:
+              type: boolean
+            qc_issues:
+              type: string
+              description: Issues found during QC inspection
+            qc_issues_resolved:
+              type: boolean
+            payment_status:
+              type: string
+              enum:
+                - not_started
+                - invoice_received
+                - invoice_approved
+                - payment_pending
+                - paid
+            invoice_amount:
+              type: string
+            invoice_date:
+              type: string
+              format: date
+            payment_date:
+              type: string
+              format: date
+            funding_source:
+              type: string
+              enum:
+                - weatherization_doe
+                - weatherization_liheap
+                - weatherization_combo
+              description: DOE vs LIHEAP funding
+            status:
+              type: string
+              enum:
+                - applied
+                - audit_scheduled
+                - audited
+                - approved
+                - contractor_assigned
+                - work_in_progress
+                - work_completed
+                - qc_inspection_scheduled
+                - qc_passed
+                - qc_failed
+                - payment_approved
+                - closed
+                - cancelled
+            cancellation_reason:
+              type: string
+          required:
+            - project_number
+            - property_address
+            - property_type
+            - homeowner_name
+            - ownership_verified
+            - application_date
+            - funding_source
+            - status
+  responses:
+    BadRequest:
+      description: Bad Request
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              message:
+                type: string
+    NotFound:
+      description: Not Found
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              message:
+                type: string
+    Conflict:
+      description: Conflict - Transition not allowed
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              message:
+                type: string
+              details:
+                type: object
+                properties:
+                  current_state:
+                    type: string
+                  attempted_transition:
+                    type: string
+                  allowed_transitions:
+                    type: array
+                    items:
+                      type: string
+    Forbidden:
+      description: Forbidden - Capability not available
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              message:
+                type: string
+              details:
+                type: object
+                properties:
+                  capability:
+                    type: string
+                  reason:
+                    type: string
+  parameters:
+    Page:
+      name: page
+      in: query
+      schema:
+        type: integer
+        default: 1
+    Limit:
+      name: limit
+      in: query
+      schema:
+        type: integer
+        default: 50
+    Sort:
+      name: sort
+      in: query
+      schema:
+        type: string

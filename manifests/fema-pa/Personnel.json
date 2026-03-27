@@ -1,0 +1,94 @@
+{
+  "entity": "Personnel",
+  "namespace": "fema-pa",
+  "version": "1.0.0",
+  "description": "Employee roster with pre-validated pay rates and fringe benefits for disaster response force account labor",
+  "fields": [
+    {
+      "name": "employee_id",
+      "type": "string",
+      "required": true,
+      "unique": true,
+      "description": "Employee ID matching payroll system exactly"
+    },
+    {
+      "name": "full_name",
+      "type": "string",
+      "required": true,
+      "description": "Full name matching payroll records exactly (common FEMA denial reason if mismatch)"
+    },
+    {
+      "name": "job_title",
+      "type": "string",
+      "required": true,
+      "description": "Employee job title"
+    },
+    {
+      "name": "department",
+      "type": "string",
+      "required": true,
+      "description": "Department or division"
+    },
+    {
+      "name": "hourly_rate",
+      "type": "decimal",
+      "description": "Base hourly pay rate (for hourly employees)"
+    },
+    {
+      "name": "salary_annual",
+      "type": "decimal",
+      "description": "Annual salary (for exempt/salaried employees)"
+    },
+    {
+      "name": "budget_status",
+      "type": "enum",
+      "values": ["budgeted", "unbudgeted"],
+      "required": true,
+      "description": "Budget status - critical for eligibility (budgeted employees' straight-time generally ineligible for Cat A/B)"
+    },
+    {
+      "name": "employment_type",
+      "type": "enum",
+      "values": ["permanent", "temporary", "seasonal", "contract"],
+      "required": true,
+      "description": "Employment classification"
+    },
+    {
+      "name": "normal_work_schedule",
+      "type": "json",
+      "description": "Normal work schedule for overtime calculation (e.g., {mon-fri: 8-5, weekly_hours: 40})"
+    },
+    {
+      "name": "fringe_rate_regular",
+      "type": "decimal",
+      "required": true,
+      "description": "Regular-time fringe benefit percentage (typically 40-80%). Calculated using FEMA methodology."
+    },
+    {
+      "name": "fringe_rate_overtime",
+      "type": "decimal",
+      "required": true,
+      "description": "Overtime fringe benefit percentage (typically 10-25%, always lower than regular-time). Fixed benefits don't scale with OT."
+    }
+  ],
+  "capabilities": [
+    {
+      "capability": "audit",
+      "binding": "always"
+    },
+    {
+      "capability": "lifecycle",
+      "binding": "always"
+    }
+  ],
+  "lifecycle": {
+    "states": ["active", "inactive", "terminated"],
+    "initial": "active",
+    "transitions": [
+      { "from": "active", "to": "inactive" },
+      { "from": "inactive", "to": "active" },
+      { "from": "active", "to": "terminated" },
+      { "from": "inactive", "to": "terminated" }
+    ]
+  }
+}

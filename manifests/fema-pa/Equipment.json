@@ -1,0 +1,88 @@
+{
+  "entity": "Equipment",
+  "namespace": "fema-pa",
+  "version": "1.0.0",
+  "description": "Applicant-owned equipment pre-matched to FEMA equipment rate schedules for instant cost calculation during disaster response",
+  "fields": [
+    {
+      "name": "equipment_id",
+      "type": "string",
+      "required": true,
+      "unique": true,
+      "description": "Unique equipment identifier"
+    },
+    {
+      "name": "description",
+      "type": "string",
+      "required": true,
+      "description": "Equipment description"
+    },
+    {
+      "name": "make_model_year",
+      "type": "string",
+      "description": "Manufacturer, model, and year"
+    },
+    {
+      "name": "vin_serial",
+      "type": "string",
+      "description": "VIN or serial number"
+    },
+    {
+      "name": "fema_cost_code",
+      "type": "string",
+      "required": true,
+      "description": "FEMA Schedule of Equipment Rates cost code (e.g., 8497 for Wheel Loader)"
+    },
+    {
+      "name": "fema_hourly_rate",
+      "type": "decimal",
+      "required": true,
+      "description": "FEMA hourly rate from equipment rate schedule effective at disaster declaration"
+    },
+    {
+      "name": "ownership_status",
+      "type": "enum",
+      "values": ["owned", "leased", "rented"],
+      "required": true,
+      "description": "Ownership status (owned = FEMA rate, rented = actual rental cost if reasonable)"
+    },
+    {
+      "name": "qr_tag_id",
+      "type": "string",
+      "unique": true,
+      "description": "QR code tag ID for field scanning and instant identification"
+    },
+    {
+      "name": "condition_documentation",
+      "type": "text",
+      "description": "Pre-disaster condition notes for damage comparison"
+    },
+    {
+      "name": "normal_department",
+      "type": "string",
+      "description": "Department that normally uses this equipment"
+    }
+  ],
+  "capabilities": [
+    {
+      "capability": "audit",
+      "binding": "always"
+    },
+    {
+      "capability": "lifecycle",
+      "binding": "always"
+    }
+  ],
+  "lifecycle": {
+    "states": ["available", "deployed", "maintenance", "retired"],
+    "initial": "available",
+    "transitions": [
+      { "from": "available", "to": "deployed" },
+      { "from": "deployed", "to": "available" },
+      { "from": "available", "to": "maintenance" },
+      { "from": "maintenance", "to": "available" },
+      { "from": "available", "to": "retired" },
+      { "from": "maintenance", "to": "retired" }
+    ]
+  }
+}

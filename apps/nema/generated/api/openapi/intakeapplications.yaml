@@ -1,0 +1,483 @@
+openapi: 3.1.0
+info:
+  title: IntakeApplication API
+  version: 1.0.0
+  description: Generated API for IntakeApplication entity
+servers:
+  - url: https://api.example.com/api/v1
+paths:
+  /intakeapplications:
+    get:
+      summary: List intakeapplications
+      operationId: listIntakeApplications
+      tags:
+        - IntakeApplication
+      parameters:
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/Sort"
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/IntakeApplication"
+                  meta:
+                    type: object
+                    properties:
+                      page:
+                        type: integer
+                      limit:
+                        type: integer
+                      total:
+                        type: integer
+    post:
+      summary: Create IntakeApplication
+      operationId: createIntakeApplication
+      tags:
+        - IntakeApplication
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/IntakeApplication"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IntakeApplication"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+  /intakeapplications/{id}:
+    get:
+      summary: Get IntakeApplication
+      operationId: getIntakeApplication
+      tags:
+        - IntakeApplication
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IntakeApplication"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    patch:
+      summary: Update IntakeApplication
+      operationId: updateIntakeApplication
+      tags:
+        - IntakeApplication
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/IntakeApplication"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IntakeApplication"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      summary: Delete IntakeApplication
+      operationId: deleteIntakeApplication
+      tags:
+        - IntakeApplication
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /intakeapplications/{id}/transitions/submitted:
+    post:
+      summary: Transition IntakeApplication to submitted
+      operationId: submittedIntakeApplication
+      tags:
+        - IntakeApplication
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Transition successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IntakeApplication"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /intakeapplications/{id}/transitions/processing:
+    post:
+      summary: Transition IntakeApplication to processing
+      operationId: processingIntakeApplication
+      tags:
+        - IntakeApplication
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Transition successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IntakeApplication"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /intakeapplications/{id}/transitions/completed:
+    post:
+      summary: Transition IntakeApplication to completed
+      operationId: completedIntakeApplication
+      tags:
+        - IntakeApplication
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Transition successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IntakeApplication"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /intakeapplications/{id}/transitions/abandoned:
+    post:
+      summary: Transition IntakeApplication to abandoned
+      operationId: abandonedIntakeApplication
+      tags:
+        - IntakeApplication
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Transition successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IntakeApplication"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+components:
+  schemas:
+    BaseEntity:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        deleted_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        version:
+          type: integer
+      required:
+        - id
+        - created_at
+        - updated_at
+        - version
+    AuditableEntity:
+      allOf:
+        - $ref: "#/components/schemas/BaseEntity"
+        - type: object
+          properties:
+            created_by:
+              type: string
+              format: uuid
+            updated_by:
+              type: string
+              format: uuid
+          required:
+            - created_by
+            - updated_by
+    AssignableEntity:
+      type: object
+      properties:
+        assigned_to:
+          type:
+            - string
+            - "null"
+          format: uuid
+        assigned_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        assigned_by:
+          type:
+            - string
+            - "null"
+          format: uuid
+    AuditLogEntry:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        entity:
+          type: string
+        entity_id:
+          type: string
+          format: uuid
+        action:
+          type: string
+          enum:
+            - create
+            - update
+            - delete
+            - state_change
+        changed_by:
+          type: string
+          format: uuid
+        changed_at:
+          type: string
+          format: date-time
+        changes:
+          type: object
+        previous_values:
+          type: object
+        new_values:
+          type: object
+    IntakeApplication:
+      allOf:
+        - $ref: "#/components/schemas/BaseEntity"
+        - type: object
+          properties:
+            disaster_event_id:
+              type: string
+              format: uuid
+            survivor_household_id:
+              type: string
+              format: uuid
+              description: Created after basic info is collected
+            application_number:
+              type: string
+              description: Auto-generated application number
+            verification_code:
+              type: string
+              description: 6-digit code for resuming application (sent via SMS)
+            phone_number:
+              type: string
+              description: Phone number used to start/resume application
+            current_section:
+              type: string
+              enum:
+                - contact
+                - household
+                - members
+                - income
+                - damage
+                - insurance
+                - previous_assistance
+                - review
+            current_step:
+              type: integer
+              description: Current step within the section
+            completed_sections:
+              type: array
+              items:
+                type: string
+              description: List of completed section names
+            answers:
+              type: object
+              description: All survey answers as JSON object
+            started_at:
+              type: string
+              format: date-time
+              description: When the application was started
+            last_saved_at:
+              type: string
+              format: date-time
+              description: Last auto-save timestamp
+            submitted_at:
+              type: string
+              format: date-time
+              description: When the application was submitted
+            submission_ip:
+              type: string
+              description: IP address at submission (for fraud prevention)
+            device_type:
+              type: string
+              enum:
+                - mobile
+                - tablet
+                - desktop
+              description: Device used for application
+            language_used:
+              type: string
+              enum:
+                - english
+                - spanish
+            assisted_by:
+              type: string
+              description: Case manager ID if application was assisted
+            status:
+              type: string
+              enum:
+                - in_progress
+                - submitted
+                - processing
+                - completed
+                - abandoned
+          required:
+            - disaster_event_id
+            - application_number
+            - verification_code
+            - phone_number
+            - current_section
+            - current_step
+            - started_at
+            - language_used
+            - status
+  responses:
+    BadRequest:
+      description: Bad Request
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              message:
+                type: string
+    NotFound:
+      description: Not Found
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              message:
+                type: string
+    Conflict:
+      description: Conflict - Transition not allowed
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              message:
+                type: string
+              details:
+                type: object
+                properties:
+                  current_state:
+                    type: string
+                  attempted_transition:
+                    type: string
+                  allowed_transitions:
+                    type: array
+                    items:
+                      type: string
+    Forbidden:
+      description: Forbidden - Capability not available
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              message:
+                type: string
+              details:
+                type: object
+                properties:
+                  capability:
+                    type: string
+                  reason:
+                    type: string
+  parameters:
+    Page:
+      name: page
+      in: query
+      schema:
+        type: integer
+        default: 1
+    Limit:
+      name: limit
+      in: query
+      schema:
+        type: integer
+        default: 50
+    Sort:
+      name: sort
+      in: query
+      schema:
+        type: string

@@ -1,0 +1,114 @@
+{
+  "entity": "DamageAssessment",
+  "namespace": "fema-pa",
+  "version": "1.0.0",
+  "description": "Initial damage documentation from Preliminary Damage Assessments (PDAs). Links to Facility to inherit compliance metadata.",
+  "fields": [
+    {
+      "name": "assessment_id",
+      "type": "string",
+      "required": true,
+      "unique": true,
+      "auto_generated": true,
+      "description": "Unique assessment identifier"
+    },
+    {
+      "name": "facility_id",
+      "type": "reference",
+      "references": "Facility",
+      "required": true,
+      "description": "Facility being assessed (inherits flood zone, historic status, insurance)"
+    },
+    {
+      "name": "disaster_number",
+      "type": "string",
+      "required": true,
+      "description": "FEMA disaster declaration number"
+    },
+    {
+      "name": "assessment_date",
+      "type": "date",
+      "required": true,
+      "description": "Date assessment was conducted"
+    },
+    {
+      "name": "assessor_name",
+      "type": "string",
+      "required": true,
+      "description": "Name of person conducting assessment"
+    },
+    {
+      "name": "damage_category",
+      "type": "enum",
+      "values": ["none", "minor", "major", "destroyed"],
+      "required": true,
+      "description": "Overall damage severity"
+    },
+    {
+      "name": "estimated_damage_cost",
+      "type": "decimal",
+      "description": "Preliminary damage cost estimate"
+    },
+    {
+      "name": "damage_description",
+      "type": "text",
+      "required": true,
+      "description": "Detailed damage description"
+    },
+    {
+      "name": "damage_photos",
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Photos documenting damage"
+    },
+    {
+      "name": "gps_coordinates",
+      "type": "geography",
+      "description": "GPS coordinates where damage occurred"
+    },
+    {
+      "name": "in_designated_area",
+      "type": "boolean",
+      "computed": true,
+      "description": "Whether GPS coordinates fall within FEMA-designated disaster area"
+    },
+    {
+      "name": "preliminary_eligibility",
+      "type": "enum",
+      "values": ["eligible", "questionable", "ineligible", "needs_ehp_review"],
+      "computed": true,
+      "description": "Preliminary eligibility determination"
+    },
+    {
+      "name": "recommended_category",
+      "type": "enum",
+      "values": ["a", "b", "c", "d", "e", "f", "g"],
+      "description": "Recommended FEMA work category"
+    }
+  ],
+  "capabilities": [
+    {
+      "capability": "audit",
+      "binding": "always"
+    },
+    {
+      "capability": "assignment",
+      "binding": "always"
+    },
+    {
+      "capability": "lifecycle",
+      "binding": "always"
+    }
+  ],
+  "lifecycle": {
+    "states": ["scheduled", "in_progress", "completed", "converted_to_pw"],
+    "initial": "scheduled",
+    "transitions": [
+      { "from": "scheduled", "to": "in_progress" },
+      { "from": "in_progress", "to": "completed" },
+      { "from": "completed", "to": "converted_to_pw" }
+    ]
+  }
+}

@@ -1,0 +1,185 @@
+{
+  "entity": "EligibilityDetermination",
+  "namespace": "nema",
+  "version": "1.0",
+  "description": "Records the eligibility determination for a survivor/household for a specific program.",
+  "capabilities": [
+    "audit"
+  ],
+  "fields": [
+    {
+      "name": "disaster_event_id",
+      "type": "reference",
+      "references": "DisasterEvent",
+      "required": true
+    },
+    {
+      "name": "survivor_household_id",
+      "type": "reference",
+      "references": "SurvivorHousehold",
+      "required": true
+    },
+    {
+      "name": "survivor_id",
+      "type": "reference",
+      "references": "Survivor",
+      "required": false,
+      "description": "If determination is for an individual (not household)"
+    },
+    {
+      "name": "program_id",
+      "type": "reference",
+      "references": "Program",
+      "required": true
+    },
+    {
+      "name": "intake_application_id",
+      "type": "reference",
+      "references": "IntakeApplication",
+      "required": false,
+      "description": "The application that triggered this determination"
+    },
+    {
+      "name": "determination_number",
+      "type": "string",
+      "required": true,
+      "unique": true,
+      "auto_generated": true,
+      "pattern": "DET-{year}-{sequence}"
+    },
+    {
+      "name": "status",
+      "type": "enum",
+      "required": true,
+      "values": ["eligible", "not_eligible", "conditionally_eligible", "needs_info", "pending_review"],
+      "description": "Eligibility status"
+    },
+    {
+      "name": "determination_method",
+      "type": "enum",
+      "required": true,
+      "values": ["automated", "manual_override", "staff_review"],
+      "description": "How determination was made"
+    },
+    {
+      "name": "categorical_basis",
+      "type": "string",
+      "required": false,
+      "description": "If eligible due to categorical eligibility (SNAP, TANF, etc.)"
+    },
+    {
+      "name": "income_as_fpl_percent",
+      "type": "decimal",
+      "required": false,
+      "description": "Calculated FPL percentage at time of determination"
+    },
+    {
+      "name": "rule_results",
+      "type": "json",
+      "required": false,
+      "description": "Detailed results of each rule evaluation"
+    },
+    {
+      "name": "eligibility_reasons",
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Human-readable reasons for determination"
+    },
+    {
+      "name": "estimated_benefit_amount",
+      "type": "decimal",
+      "required": false,
+      "description": "Estimated benefit amount if eligible"
+    },
+    {
+      "name": "dob_offset_amount",
+      "type": "decimal",
+      "required": false,
+      "description": "Amount deducted due to Duplication of Benefits"
+    },
+    {
+      "name": "net_benefit_amount",
+      "type": "decimal",
+      "required": false,
+      "description": "Estimated benefit after DOB offset"
+    },
+    {
+      "name": "determined_at",
+      "type": "datetime",
+      "required": true
+    },
+    {
+      "name": "determined_by",
+      "type": "string",
+      "required": false,
+      "description": "Staff ID if manual determination"
+    },
+    {
+      "name": "override_reason",
+      "type": "text",
+      "required": false,
+      "description": "Reason for manual override"
+    },
+    {
+      "name": "expiration_date",
+      "type": "date",
+      "required": false,
+      "description": "When determination expires (if applicable)"
+    },
+    {
+      "name": "next_steps",
+      "type": "text",
+      "required": false,
+      "description": "What the survivor should do next"
+    }
+  ],
+  "relationships": [
+    {
+      "entity": "DisasterEvent",
+      "type": "many-to-one",
+      "foreignKey": "disaster_event_id"
+    },
+    {
+      "entity": "SurvivorHousehold",
+      "type": "many-to-one",
+      "foreignKey": "survivor_household_id"
+    },
+    {
+      "entity": "Survivor",
+      "type": "many-to-one",
+      "foreignKey": "survivor_id"
+    },
+    {
+      "entity": "Program",
+      "type": "many-to-one",
+      "foreignKey": "program_id"
+    },
+    {
+      "entity": "IntakeApplication",
+      "type": "many-to-one",
+      "foreignKey": "intake_application_id"
+    },
+    {
+      "entity": "Assistance",
+      "type": "one-to-many",
+      "foreignKey": "eligibility_determination_id"
+    }
+  ],
+  "security": {
+    "roles": [
+      {
+        "role": "survivor",
+        "permissions": ["read"],
+        "condition": "own_household"
+      },
+      {
+        "role": "case_manager",
+        "permissions": ["read", "update", "create"]
+      },
+      {
+        "role": "admin",
+        "permissions": ["read", "update", "create", "delete"]
+      }
+    ]
+  }
+}

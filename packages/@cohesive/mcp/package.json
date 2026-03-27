@@ -1,0 +1,45 @@
+{
+  "name": "@cohesive/mcp",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./vue": {
+      "import": "./dist/vue/index.js",
+      "types": "./dist/vue/index.d.ts"
+    }
+  },
+  "scripts": {
+    "build": "tsc && npm run copy-vue",
+    "copy-vue": "find src -name '*.vue' -exec sh -c 'mkdir -p \"dist/$(dirname \"$1\" | sed \"s|^src/||\")\" && cp \"$1\" \"dist/$(echo \"$1\" | sed \"s|^src/||\")\"' _ {} \\;",
+    "dev": "tsc --watch",
+    "test": "vitest"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.74.0",
+    "axios": "^1.6.0",
+    "express-rate-limit": "^7.1.5",
+    "js-yaml": "^4.1.0"
+  },
+  "peerDependencies": {
+    "axios": "^1.6.0",
+    "express": "^5.0.0",
+    "vue": "^3.4.0"
+  },
+  "devDependencies": {
+    "@types/express": "^4.17.21",
+    "@types/js-yaml": "^4.0.9",
+    "@types/node": "^20.11.5",
+    "@vitejs/plugin-vue": "^6.0.4",
+    "@vue/test-utils": "^2.4.3",
+    "happy-dom": "^12.10.3",
+    "typescript": "^5.3.3",
+    "vitest": "^1.2.0",
+    "vue-tsc": "^1.8.27"
+  }
+}

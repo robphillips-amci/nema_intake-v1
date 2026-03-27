@@ -1,0 +1,449 @@
+openapi: 3.1.0
+info:
+  title: DisasterEvent API
+  version: 1.0.0
+  description: Generated API for DisasterEvent entity
+servers:
+  - url: https://api.example.com/api/v1
+paths:
+  /disasterevents:
+    get:
+      summary: List disasterevents
+      operationId: listDisasterEvents
+      tags:
+        - DisasterEvent
+      parameters:
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/Sort"
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/DisasterEvent"
+                  meta:
+                    type: object
+                    properties:
+                      page:
+                        type: integer
+                      limit:
+                        type: integer
+                      total:
+                        type: integer
+    post:
+      summary: Create DisasterEvent
+      operationId: createDisasterEvent
+      tags:
+        - DisasterEvent
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DisasterEvent"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DisasterEvent"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+  /disasterevents/{id}:
+    get:
+      summary: Get DisasterEvent
+      operationId: getDisasterEvent
+      tags:
+        - DisasterEvent
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DisasterEvent"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    patch:
+      summary: Update DisasterEvent
+      operationId: updateDisasterEvent
+      tags:
+        - DisasterEvent
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DisasterEvent"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DisasterEvent"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      summary: Delete DisasterEvent
+      operationId: deleteDisasterEvent
+      tags:
+        - DisasterEvent
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /disasterevents/{id}/transitions/intake_closed:
+    post:
+      summary: Transition DisasterEvent to intake_closed
+      operationId: intake_closedDisasterEvent
+      tags:
+        - DisasterEvent
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Transition successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DisasterEvent"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /disasterevents/{id}/transitions/assistance_active:
+    post:
+      summary: Transition DisasterEvent to assistance_active
+      operationId: assistance_activeDisasterEvent
+      tags:
+        - DisasterEvent
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Transition successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DisasterEvent"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /disasterevents/{id}/transitions/close:
+    post:
+      summary: Transition DisasterEvent to closed
+      operationId: closeDisasterEvent
+      tags:
+        - DisasterEvent
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Transition successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DisasterEvent"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+components:
+  schemas:
+    BaseEntity:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        deleted_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        version:
+          type: integer
+      required:
+        - id
+        - created_at
+        - updated_at
+        - version
+    AuditableEntity:
+      allOf:
+        - $ref: "#/components/schemas/BaseEntity"
+        - type: object
+          properties:
+            created_by:
+              type: string
+              format: uuid
+            updated_by:
+              type: string
+              format: uuid
+          required:
+            - created_by
+            - updated_by
+    AssignableEntity:
+      type: object
+      properties:
+        assigned_to:
+          type:
+            - string
+            - "null"
+          format: uuid
+        assigned_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        assigned_by:
+          type:
+            - string
+            - "null"
+          format: uuid
+    AuditLogEntry:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        entity:
+          type: string
+        entity_id:
+          type: string
+          format: uuid
+        action:
+          type: string
+          enum:
+            - create
+            - update
+            - delete
+            - state_change
+        changed_by:
+          type: string
+          format: uuid
+        changed_at:
+          type: string
+          format: date-time
+        changes:
+          type: object
+        previous_values:
+          type: object
+        new_values:
+          type: object
+    DisasterEvent:
+      allOf:
+        - $ref: "#/components/schemas/BaseEntity"
+        - type: object
+          properties:
+            disaster_number:
+              type: string
+              description: FEMA disaster number (e.g., DR-4806-NC) or state disaster ID
+            disaster_name:
+              type: string
+              description: Human-readable name (e.g., Hurricane Milton, NC Flooding 2024)
+            disaster_type:
+              type: string
+              enum:
+                - hurricane
+                - flood
+                - tornado
+                - wildfire
+                - earthquake
+                - winter_storm
+                - severe_storm
+                - mudslide
+                - other
+            state_abbr:
+              type: string
+              description: State abbreviation (NC, FL, etc.)
+            declared_counties:
+              type: array
+              items:
+                type: string
+              description: Counties included in the disaster declaration for Individual
+                Assistance
+            declaration_date:
+              type: string
+              format: date
+              description: Date the disaster was officially declared
+            incident_period_start:
+              type: string
+              format: date
+              description: Start of the incident period
+            incident_period_end:
+              type: string
+              format: date
+              description: End of the incident period (null if ongoing)
+            intake_open_date:
+              type: string
+              format: date
+              description: When survivor intake opens
+            intake_close_date:
+              type: string
+              format: date
+              description: When survivor intake closes (typically 60 days from declaration)
+            fema_ia_available:
+              type: boolean
+              description: Whether FEMA Individual Assistance is available
+            sba_loans_available:
+              type: boolean
+              description: Whether SBA disaster loans are available
+            welcome_message:
+              type: string
+              description: Custom welcome message for this disaster (from governor/county)
+            contact_phone:
+              type: string
+              description: Local assistance hotline number
+            drc_locations:
+              type: object
+              description: Array of Disaster Recovery Center addresses and hours
+            is_active:
+              type: boolean
+          required:
+            - disaster_number
+            - disaster_name
+            - disaster_type
+            - state_abbr
+            - declared_counties
+            - declaration_date
+            - incident_period_start
+            - intake_open_date
+            - fema_ia_available
+            - sba_loans_available
+            - is_active
+  responses:
+    BadRequest:
+      description: Bad Request
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              message:
+                type: string
+    NotFound:
+      description: Not Found
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              message:
+                type: string
+    Conflict:
+      description: Conflict - Transition not allowed
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              message:
+                type: string
+              details:
+                type: object
+                properties:
+                  current_state:
+                    type: string
+                  attempted_transition:
+                    type: string
+                  allowed_transitions:
+                    type: array
+                    items:
+                      type: string
+    Forbidden:
+      description: Forbidden - Capability not available
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              message:
+                type: string
+              details:
+                type: object
+                properties:
+                  capability:
+                    type: string
+                  reason:
+                    type: string
+  parameters:
+    Page:
+      name: page
+      in: query
+      schema:
+        type: integer
+        default: 1
+    Limit:
+      name: limit
+      in: query
+      schema:
+        type: integer
+        default: 50
+    Sort:
+      name: sort
+      in: query
+      schema:
+        type: string
